@@ -41,6 +41,7 @@ export function BookCTA() {
         body: JSON.stringify({
           name: data.get("name"),
           email: data.get("email"),
+          phone: data.get("phone"),
           message: data.get("message"),
           submittedAt: new Date().toISOString(),
           source: typeof window !== "undefined" ? window.location.href : "",
@@ -137,6 +138,27 @@ export function BookCTA() {
               />
             </div>
             <div>
+              <label htmlFor="phone" className="block text-sm font-medium text-[#C6D8CC] mb-1.5">
+                Phone number
+              </label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                required
+                inputMode="tel"
+                autoComplete="tel"
+                pattern="(\+?44\s?|0)[\d\s()-]{9,13}"
+                aria-describedby="phone-hint"
+                className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-cream placeholder:text-white/40 focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass"
+                placeholder="07700 900123"
+              />
+              <p id="phone-hint" className="mt-1.5 text-xs text-[#8FA898]">
+                UK mobile or landline. We only use this to ring you about your
+                enquiry.
+              </p>
+            </div>
+            <div>
               <label htmlFor="message" className="block text-sm font-medium text-[#C6D8CC] mb-1.5">
                 Where are you at right now? <span className="text-white/50">(optional)</span>
               </label>
@@ -169,10 +191,10 @@ export function BookCTA() {
         <p className="mt-6 text-sm text-[#8FA898]">
           Prefer to skip the form? Email{" "}
           <a
-            href="mailto:sageuk@gmail.com"
+            href="mailto:sageconsultuk@gmail.com"
             className="underline underline-offset-2 hover:text-cream"
           >
-            sageuk@gmail.com
+            sageconsultuk@gmail.com
           </a>
         </p>
       </div>
