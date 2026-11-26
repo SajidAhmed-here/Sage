@@ -1,203 +1,336 @@
 @import "tailwindcss";
 
+/*
+ * Sage palette (Brand Book 04), used for a bright, clean website:
+ * white and cream carry the page, deep sage is the main colour,
+ * brass is kept for the main button and small highlights only.
+ */
 :root {
-  --deep: #2F4A3C;
-  --mid: #5C8570;
-  --brass: #C6913E;
-  --char: #1F2422;
-  --cream: #F6F4EF;
-  --paper: #ffffff;
-  --rule: rgba(47, 74, 60, 0.16);
-  --soft-green: #E4EAE2;
-  --muted: #4a544f;
-  /* Signature "digital" pop accent — a jolt of energy against the earthy
-     green/brass palette. Used sparingly: stickers, chips, underlines. */
-  --pop: #6E56CF;
-  --pop-soft: #EDE9FB;
+  --white: #ffffff;
+  --cream: #f6f4ef;
+  --pale: #dce3d6;
+  --mist: #eef2ec; /* lighter tint of pale sage for section backgrounds */
+  --deep: #2f4a3c;
+  --forest: #12302a;
+  --mid: #5c8570;
+  --brass: #c6913e;
+  --char: #1f2422;
+  --line: #e3e6e0;
 }
 
 @theme inline {
+  --color-cream: var(--cream);
+  --color-pale: var(--pale);
+  --color-mist: var(--mist);
   --color-deep: var(--deep);
+  --color-forest: var(--forest);
   --color-mid: var(--mid);
   --color-brass: var(--brass);
   --color-char: var(--char);
-  --color-cream: var(--cream);
-  --color-paper: var(--paper);
-  --color-soft-green: var(--soft-green);
-  --color-muted: var(--muted);
-  --color-pop: var(--pop);
-  --color-pop-soft: var(--pop-soft);
-  --font-serif: var(--font-lora);
+  --color-line: var(--line);
+
   --font-sans: var(--font-poppins);
+  --font-serif: var(--font-lora);
 }
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
-  background: var(--cream);
+  background: var(--white);
   color: var(--char);
   font-family: var(--font-poppins), system-ui, sans-serif;
-  font-weight: 300;
-  line-height: 1.6;
+  font-weight: 400;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Focus styles for accessibility (HCI: clear focus indicators) */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.02em;
+}
+
+::selection {
+  background: var(--pale);
+  color: var(--forest);
+}
+
 :focus-visible {
   outline: 2px solid var(--brass);
   outline-offset: 3px;
 }
 
-/* Skip link for keyboard users */
 .skip-link {
   position: absolute;
   top: -100%;
   left: 1rem;
   background: var(--deep);
-  color: var(--cream);
+  color: #fff;
   padding: 0.75rem 1.25rem;
-  border-radius: 0.375rem;
+  border-radius: 0.5rem;
   z-index: 100;
-  transition: top 0.2s;
 }
 .skip-link:focus {
   top: 1rem;
 }
 
-/* Smooth section transitions */
-section {
-  scroll-margin-top: 5rem;
+@layer components {
+  .eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.75rem 1.5rem;
+    border-radius: 9999px;
+    font-weight: 500;
+    font-size: 0.9375rem;
+    transition:
+      background-color 160ms ease,
+      color 160ms ease,
+      border-color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .btn-brass {
+    background: var(--brass);
+    color: var(--forest);
+  }
+  .btn-brass:hover {
+    background: #d39f4d;
+  }
+  .btn-deep {
+    background: var(--deep);
+    color: #fff;
+  }
+  .btn-deep:hover {
+    background: var(--forest);
+  }
+  .btn-outline {
+    border: 1.5px solid var(--deep);
+    color: var(--deep);
+  }
+  .btn-outline:hover {
+    background: var(--deep);
+    color: #fff;
+  }
+  .btn-outline-light {
+    border: 1.5px solid rgba(255, 255, 255, 0.7);
+    color: #fff;
+  }
+  .btn-outline-light:hover {
+    background: #fff;
+    color: var(--forest);
+  }
+  .btn-pill-outline {
+    border: 1.5px solid var(--forest);
+    color: var(--forest);
+    background: transparent;
+  }
+  .btn-pill-outline:hover {
+    background: var(--forest);
+    color: #fff;
+  }
+  .btn .arrow {
+    transition: transform 160ms ease;
+  }
+  .btn:hover .arrow {
+    transform: translateX(3px);
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+    transition:
+      box-shadow 200ms ease,
+      border-color 200ms ease,
+      transform 200ms ease;
+  }
+  .card-hover:hover {
+    border-color: #d3d9cf;
+    box-shadow: 0 12px 32px -16px rgba(18, 48, 42, 0.22);
+    transform: translateY(-2px);
+  }
 }
 
-/* Continuous reviews marquee (right → left) */
-@keyframes marquee {
-  from {
-    transform: translateX(0);
+/* ------------------------------------------------------------------ */
+/* Glass panels and soft glows (on light backgrounds)                  */
+/* ------------------------------------------------------------------ */
+
+.glass {
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.8) inset,
+    0 24px 60px -36px rgba(18, 48, 42, 0.35);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+.glow {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(80px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Two-tone headline: light weight, accent on the second line. */
+.headline {
+  font-weight: 300;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  color: var(--forest);
+}
+.headline em {
+  font-style: normal;
+  color: var(--mid);
+}
+
+/* Floating brand bars (decorative) */
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--r, 0deg));
   }
+  50% {
+    transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 4deg));
+  }
+}
+.float {
+  animation: float-y 7s ease-in-out infinite;
+}
+
+/* City marquee */
+@keyframes marquee {
   to {
     transform: translateX(-50%);
   }
 }
-
-.animate-marquee {
-  animation: marquee 45s linear infinite;
+.marquee-track {
+  animation: marquee 36s linear infinite;
 }
-
-.animate-marquee:hover {
+.marquee:hover .marquee-track {
   animation-play-state: paused;
 }
 
+/* ------------------------------------------------------------------ */
+/* Hero slider: blur-through transition                                 */
+/* ------------------------------------------------------------------ */
+
+.hero-slide {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 900ms ease,
+    visibility 0s linear 900ms;
+}
+.hero-slide[data-active="true"] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 900ms ease,
+    visibility 0s;
+}
+.hero-media {
+  filter: blur(18px);
+  transform: scale(1.12);
+  transition:
+    filter 1100ms ease,
+    transform 7.5s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+.hero-slide[data-active="true"] .hero-media {
+  filter: blur(0);
+  transform: scale(1);
+}
+.hero-word-a,
+.hero-word-b,
+.hero-sub {
+  opacity: 0;
+  transition:
+    opacity 800ms ease,
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero-word-a {
+  transform: translateX(-60px);
+}
+.hero-word-b {
+  transform: translateX(60px);
+}
+.hero-sub {
+  transform: translateY(12px);
+}
+.hero-slide[data-active="true"] .hero-word-a,
+.hero-slide[data-active="true"] .hero-word-b,
+.hero-slide[data-active="true"] .hero-sub {
+  opacity: 1;
+  transform: none;
+}
+.hero-slide[data-active="true"] .hero-word-a {
+  transition-delay: 200ms;
+}
+.hero-slide[data-active="true"] .hero-word-b {
+  transition-delay: 380ms;
+}
+.hero-slide[data-active="true"] .hero-sub {
+  transition-delay: 560ms;
+}
+
+.slide-progress {
+  transform-origin: left;
+  transform: scaleX(0);
+}
+.slide-progress[data-run="true"] {
+  animation: slide-progress var(--slide-ms, 7000ms) linear forwards;
+}
+.slide-progress[data-paused="true"] {
+  animation-play-state: paused;
+}
+@keyframes slide-progress {
+  to {
+    transform: scaleX(1);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .animate-marquee {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-slide,
+  .hero-slide[data-active="true"],
+  .hero-media,
+  .hero-word-a,
+  .hero-word-b,
+  .hero-sub,
+  .card,
+  .btn,
+  .btn .arrow {
+    transition: none !important;
+  }
+  .hero-media,
+  .hero-word-a,
+  .hero-word-b,
+  .hero-sub {
+    filter: none !important;
+    transform: none !important;
+  }
+  .float,
+  .marquee-track {
     animation: none;
   }
-}
-
-/* ---------------------------------------------------------------- */
-/* Signature elements: photo collage + sticker badges                */
-/* A scrapbook/Polaroid-leaning treatment for real student & campus   */
-/* photography — the throughline that ties "genz energy" to           */
-/* "still looks professional" across Hero and the Campus Life grid.  */
-/* ---------------------------------------------------------------- */
-
-.photo-frame {
-  position: relative;
-  border-radius: 1.25rem;
-  overflow: hidden;
-  background: var(--soft-green);
-  box-shadow:
-    0 1px 2px rgba(31, 36, 34, 0.06),
-    0 16px 32px -12px rgba(31, 36, 34, 0.28);
-  border: 3px solid var(--paper);
-}
-
-.photo-frame img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Rotated sticker badge, like a stamped note clipped to a photo */
-.sticker {
-  position: absolute;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  border-radius: 9999px;
-  background: var(--paper);
-  color: var(--char);
-  font-weight: 600;
-  font-size: 0.8125rem;
-  padding: 0.5rem 0.875rem;
-  box-shadow:
-    0 1px 2px rgba(31, 36, 34, 0.08),
-    0 10px 20px -8px rgba(31, 36, 34, 0.35);
-  transform: rotate(-6deg);
-}
-
-.sticker--tilt-pos {
-  transform: rotate(4deg);
-}
-
-.sticker--pop {
-  background: var(--pop);
-  color: #fff;
-}
-
-.sticker--brass {
-  background: var(--brass);
-  color: var(--char);
-}
-
-/* Small pill chip for tags/trust markers */
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 9999px;
-  border: 1px solid var(--rule);
-  background: var(--paper);
-  color: var(--muted);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  padding: 0.4rem 0.75rem;
-}
-
-/* Gradient-underline treatment for a single emphasized word in a heading */
-.mark-pop {
-  position: relative;
-  white-space: nowrap;
-}
-.mark-pop::after {
-  content: "";
-  position: absolute;
-  left: -0.05em;
-  right: -0.05em;
-  bottom: 0.02em;
-  height: 0.28em;
-  background: color-mix(in srgb, var(--pop) 35%, transparent);
-  border-radius: 0.15em;
-  z-index: -1;
-}
-
-.tilt-left {
-  transform: rotate(-3deg);
-}
-.tilt-right {
-  transform: rotate(2.5deg);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .photo-frame,
-  .sticker {
-    transition: transform 0.35s ease, box-shadow 0.35s ease;
-  }
-  .gallery-item:hover .photo-frame {
-    transform: translateY(-4px) rotate(0deg);
-    box-shadow:
-      0 1px 2px rgba(31, 36, 34, 0.08),
-      0 22px 40px -14px rgba(31, 36, 34, 0.38);
+  .slide-progress[data-run="true"] {
+    animation: none;
+    transform: scaleX(1);
   }
 }

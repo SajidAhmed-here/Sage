@@ -1,0 +1,82 @@
+import Image, { type StaticImageData } from "next/image";
+import Link from "next/link";
+import { Header } from "./Header";
+import { Footer } from "./Footer";
+import { ClosingCTA } from "./sections";
+
+/**
+ * Wrapper for every route except home: an inset rounded photo banner with a
+ * two-tone title (same language as the home hero), the content, then the
+ * closing call to action.
+ */
+export function PageShell({
+  crumb,
+  line1,
+  line2,
+  intro,
+  image,
+  imageAlt,
+  focus,
+  children,
+}: {
+  crumb: string;
+  line1: string;
+  line2: string;
+  intro?: string;
+  image: StaticImageData;
+  imageAlt: string;
+  focus?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <>
+      <a href="#main" className="skip-link">
+        Skip to main content
+      </a>
+      <Header />
+      <main id="main" className="flex-1">
+        <section className="px-3 pt-3 sm:px-5 sm:pt-4">
+          <div className="relative isolate overflow-hidden rounded-[28px] bg-forest text-white">
+            <Image
+              src={image}
+              alt={imageAlt}
+              fill
+              priority
+              placeholder="blur"
+              sizes="100vw"
+              className="-z-10 object-cover"
+              style={{ objectPosition: focus }}
+            />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-forest/45" />
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-forest/70 to-transparent" />
+            <div className="mx-auto max-w-[1200px] px-6 py-16 sm:px-12 sm:py-24">
+              <nav aria-label="Breadcrumb">
+                <ol className="flex items-center gap-2 text-sm text-white/75">
+                  <li>
+                    <Link href="/" className="hover:text-white">
+                      Home
+                    </Link>
+                  </li>
+                  <li aria-hidden="true">/</li>
+                  <li aria-current="page" className="text-white">
+                    {crumb}
+                  </li>
+                </ol>
+              </nav>
+              <h1 className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
+                <span className="block text-brass">{line1}</span>
+                <span className="block">{line2}</span>
+              </h1>
+              {intro && <p className="mt-6 max-w-[52ch] text-lg text-white/90">{intro}</p>}
+            </div>
+          </div>
+        </section>
+
+        {children}
+
+        <ClosingCTA />
+      </main>
+      <Footer />
+    </>
+  );
+}

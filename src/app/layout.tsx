@@ -2,36 +2,45 @@ import type { Metadata } from "next";
 import { Lora, Poppins } from "next/font/google";
 import "./globals.css";
 
-const lora = Lora({
-  variable: "--font-lora",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  display: "swap",
-});
-
+/* Brand Book 05: Poppins for headings and body, Lora italic for the
+   occasional pull line. Never Montserrat. */
 const poppins = Poppins({
   variable: "--font-poppins",
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
+  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 });
 
+const lora = Lora({
+  variable: "--font-lora",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  style: ["italic"],
+  display: "swap",
+});
+
+
 export const metadata: Metadata = {
-  title: "Sage Education Consultancy | Your next step starts here",
+  // Set NEXT_PUBLIC_SITE_URL to the live domain so canonical URLs resolve.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://sage.example.co.uk"),
+  title: "Sage Education Consultancy | Your next step, explained plainly",
   description:
-    "Free, friendly guidance for college leavers across the UK. Figure out what's next — whether that's uni, an apprenticeship, or something else entirely.",
+    "Free, independent guidance on your next step in education. College leavers, career changers, people new to the UK, and the parents and carers supporting them. London, Manchester, Birmingham, Leeds and more.",
   keywords: [
+    "education consultancy",
+    "mature students",
+    "career change",
+    "HND",
+    "top-up degree",
+    "foundation year",
+    "student finance",
     "college leavers",
-    "further education",
-    "career guidance",
-    "university advice",
-    "UK students",
-    "apprenticeships",
   ],
   openGraph: {
     title: "Sage Education Consultancy",
-    description: "Your next step after college starts here. Free guidance for UK college leavers.",
+    description: "Your next step, explained plainly. A free 15-minute call.",
     type: "website",
+    locale: "en_GB",
   },
 };
 
@@ -41,8 +50,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en-GB" className={`${lora.variable} ${poppins.variable} h-full`}>
-      <body className="min-h-full flex flex-col antialiased">{children}</body>
+    <html
+      lang="en-GB"
+      data-scroll-behavior="smooth"
+      className={`${poppins.variable} ${lora.variable} h-full`}
+    >
+      <body className="min-h-full flex flex-col">{children}</body>
     </html>
   );
 }

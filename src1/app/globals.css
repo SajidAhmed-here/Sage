@@ -1,0 +1,203 @@
+@import "tailwindcss";
+
+:root {
+  --deep: #2F4A3C;
+  --mid: #5C8570;
+  --brass: #C6913E;
+  --char: #1F2422;
+  --cream: #F6F4EF;
+  --paper: #ffffff;
+  --rule: rgba(47, 74, 60, 0.16);
+  --soft-green: #E4EAE2;
+  --muted: #4a544f;
+  /* Signature "digital" pop accent — a jolt of energy against the earthy
+     green/brass palette. Used sparingly: stickers, chips, underlines. */
+  --pop: #6E56CF;
+  --pop-soft: #EDE9FB;
+}
+
+@theme inline {
+  --color-deep: var(--deep);
+  --color-mid: var(--mid);
+  --color-brass: var(--brass);
+  --color-char: var(--char);
+  --color-cream: var(--cream);
+  --color-paper: var(--paper);
+  --color-soft-green: var(--soft-green);
+  --color-muted: var(--muted);
+  --color-pop: var(--pop);
+  --color-pop-soft: var(--pop-soft);
+  --font-serif: var(--font-lora);
+  --font-sans: var(--font-poppins);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--cream);
+  color: var(--char);
+  font-family: var(--font-poppins), system-ui, sans-serif;
+  font-weight: 300;
+  line-height: 1.6;
+}
+
+/* Focus styles for accessibility (HCI: clear focus indicators) */
+:focus-visible {
+  outline: 2px solid var(--brass);
+  outline-offset: 3px;
+}
+
+/* Skip link for keyboard users */
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: 1rem;
+  background: var(--deep);
+  color: var(--cream);
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.375rem;
+  z-index: 100;
+  transition: top 0.2s;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+/* Smooth section transitions */
+section {
+  scroll-margin-top: 5rem;
+}
+
+/* Continuous reviews marquee (right → left) */
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee 45s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+}
+
+/* ---------------------------------------------------------------- */
+/* Signature elements: photo collage + sticker badges                */
+/* A scrapbook/Polaroid-leaning treatment for real student & campus   */
+/* photography — the throughline that ties "genz energy" to           */
+/* "still looks professional" across Hero and the Campus Life grid.  */
+/* ---------------------------------------------------------------- */
+
+.photo-frame {
+  position: relative;
+  border-radius: 1.25rem;
+  overflow: hidden;
+  background: var(--soft-green);
+  box-shadow:
+    0 1px 2px rgba(31, 36, 34, 0.06),
+    0 16px 32px -12px rgba(31, 36, 34, 0.28);
+  border: 3px solid var(--paper);
+}
+
+.photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Rotated sticker badge, like a stamped note clipped to a photo */
+.sticker {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 9999px;
+  background: var(--paper);
+  color: var(--char);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  padding: 0.5rem 0.875rem;
+  box-shadow:
+    0 1px 2px rgba(31, 36, 34, 0.08),
+    0 10px 20px -8px rgba(31, 36, 34, 0.35);
+  transform: rotate(-6deg);
+}
+
+.sticker--tilt-pos {
+  transform: rotate(4deg);
+}
+
+.sticker--pop {
+  background: var(--pop);
+  color: #fff;
+}
+
+.sticker--brass {
+  background: var(--brass);
+  color: var(--char);
+}
+
+/* Small pill chip for tags/trust markers */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 9999px;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  padding: 0.4rem 0.75rem;
+}
+
+/* Gradient-underline treatment for a single emphasized word in a heading */
+.mark-pop {
+  position: relative;
+  white-space: nowrap;
+}
+.mark-pop::after {
+  content: "";
+  position: absolute;
+  left: -0.05em;
+  right: -0.05em;
+  bottom: 0.02em;
+  height: 0.28em;
+  background: color-mix(in srgb, var(--pop) 35%, transparent);
+  border-radius: 0.15em;
+  z-index: -1;
+}
+
+.tilt-left {
+  transform: rotate(-3deg);
+}
+.tilt-right {
+  transform: rotate(2.5deg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .photo-frame,
+  .sticker {
+    transition: transform 0.35s ease, box-shadow 0.35s ease;
+  }
+  .gallery-item:hover .photo-frame {
+    transform: translateY(-4px) rotate(0deg);
+    box-shadow:
+      0 1px 2px rgba(31, 36, 34, 0.08),
+      0 22px 40px -14px rgba(31, 36, 34, 0.38);
+  }
+}

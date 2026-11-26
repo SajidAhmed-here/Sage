@@ -1,203 +1,306 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Container } from "./ui";
+import { Headline, Kicker } from "./sections";
+import { IconCheck, IconMail, IconPhone } from "./icons";
+import { audiences, site } from "@/lib/site";
 
-// Set this to your deployed Google Apps Script Web App URL.
-// See /google-apps-script/README.md in this project for the 5-minute setup.
+// Deployed Google Apps Script Web App URL. See /google-apps-script/README.md.
 const SHEETS_WEBHOOK_URL = process.env.NEXT_PUBLIC_SHEETS_WEBHOOK_URL ?? "";
 
+/* Brand Book 06B, rule 02 "Record it": keep who, when, and the exact wording
+   they agreed to. This exact string is sent with every submission. */
+const CONSENT_TEXT = `I'm happy for Sage Education Consultancy to contact me by phone, text and email about this enquiry. I can opt out at any time by replying STOP or emailing ${site.email}.`;
+
 type Status = "idle" | "submitting" | "success" | "error";
+type Errors = Partial<Record<"name" | "phone" | "email" | "consent", string>>;
+
+const PHONE_RE = /^(\+?44\s?|0)[\d\s()-]{9,13}$/;
+
+function validate(data: FormData): Errors {
+  const e: Errors = {};
+  const name = String(data.get("name") ?? "").trim();
+  const phone = String(data.get("phone") ?? "").trim();
+  const email = String(data.get("email") ?? "").trim();
+  if (!name) e.name = "Add your name so we know who to ask for.";
+  if (!phone) e.phone = "Add a phone number so we can call you.";
+  else if (!PHONE_RE.test(phone)) e.phone = "Use a UK number, for example 07700 900123.";
+  if (email && !/^\S+@\S+\.\S+$/.test(email)) e.email = "Check the email address, for example name@example.com.";
+  if (!data.get("consent")) e.consent = "Tick this so we're allowed to contact you about your call.";
+  return e;
+}
 
 export function BookCTA() {
   const [status, setStatus] = useState<Status>("idle");
+  const [errors, setErrors] = useState<Errors>({});
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  type FieldEvent = { currentTarget: { form: HTMLFormElement | null } };
+
+  const recheck = (field: keyof Errors, form: HTMLFormElement | null) => {
+    if (!form) return;
+    const next = validate(new FormData(form));
+    setErrors((prev) => ({ ...prev, [field]: next[field] }));
+  };
+  const onBlur = (field: keyof Errors) => (e: FieldEvent) => {
+    setTouched((t) => ({ ...t, [field]: true }));
+    recheck(field, e.currentTarget.form);
+  };
+  // Errors appear on blur, but clear as soon as the field becomes valid.
+  const onChange = (field: keyof Errors) => (e: FieldEvent) => {
+    if (touched[field] || errors[field]) recheck(field, e.currentTarget.form);
+  };
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    const found = validate(data);
+    setErrors(found);
+    setTouched({ name: true, phone: true, email: true, consent: true });
+    const first = (Object.keys(found) as (keyof Errors)[])[0];
+    if (first) {
+      form.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+      return;
+    }
 
     if (!SHEETS_WEBHOOK_URL) {
-      // Not configured yet — tell the developer, not the visitor.
-      console.error(
-        "NEXT_PUBLIC_SHEETS_WEBHOOK_URL is not set. See /google-apps-script/README.md."
-      );
+      console.error("NEXT_PUBLIC_SHEETS_WEBHOOK_URL is not set. See /google-apps-script/README.md.");
       setStatus("error");
       return;
     }
 
-    const form = e.currentTarget;
-    const data = new FormData(form);
-
     setStatus("submitting");
-
     try {
-      // Apps Script web apps don't reply with CORS headers, so the browser
-      // can't read the response — that's fine, we just need the request to
-      // land. "no-cors" + a text/plain body avoids a preflight OPTIONS
-      // request (which Apps Script doesn't handle), so the POST goes
-      // straight through.
+      // Apps Script doesn't send CORS headers; "no-cors" + text/plain avoids a
+      // preflight so the POST lands. We can't read the response, by design.
       await fetch(SHEETS_WEBHOOK_URL, {
         method: "POST",
         mode: "no-cors",
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify({
           name: data.get("name"),
-          email: data.get("email"),
           phone: data.get("phone"),
+          email: data.get("email"),
+          audience: data.get("audience"),
           message: data.get("message"),
+          under18: data.get("under18") === "on",
+          consent: true,
+          consentText: CONSENT_TEXT,
           submittedAt: new Date().toISOString(),
-          source: typeof window !== "undefined" ? window.location.href : "",
+          source: window.location.href,
         }),
       });
       setStatus("success");
       form.reset();
+      setTouched({});
     } catch (err) {
-      console.error("Sheets submission failed:", err);
+      console.error("Booking submission failed:", err);
       setStatus("error");
     }
   }
 
+  const field =
+    "w-full rounded-lg border bg-white px-4 py-3 text-[16px] text-char placeholder:text-char/40 focus:outline-none focus:ring-2 focus:ring-deep/25";
+  const fieldBorder = (k: keyof Errors) => (errors[k] ? "border-[#b42318]" : "border-[#cfd6cc] focus:border-deep");
+  const errorText = (k: keyof Errors) =>
+    errors[k] ? (
+      <p id={`${k}-error`} className="mt-1.5 text-sm font-medium text-[#b42318]">
+        {errors[k]}
+      </p>
+    ) : null;
+  const labelCls = "mb-1.5 block text-sm font-medium text-forest";
+  const optional = <span className="font-normal text-char/55">(optional)</span>;
+
   return (
-    <section
-      id="book"
-      className="py-20 sm:py-24 bg-deep text-cream"
-      aria-labelledby="book-heading"
-    >
-      <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center">
-        <p className="text-brass text-xs font-medium tracking-[0.24em] uppercase mb-4">
-          Ready when you are
-        </p>
-        <h2
-          id="book-heading"
-          className="font-serif text-3xl sm:text-4xl font-semibold leading-tight"
-        >
-          Book a free 15-minute call
-        </h2>
-        <p className="mt-5 text-lg text-[#C6D8CC] max-w-xl mx-auto">
-          Tell us a bit about where you’re at. We’ll reply within one working day
-          with a couple of times that work.
-        </p>
+    <section id="book" aria-labelledby="book-heading" className="scroll-mt-24 bg-cream py-20 sm:py-28">
+      <Container className="grid gap-12 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-5">
+          <Kicker>Get started</Kicker>
+          <Headline id="book-heading" line1="Book your free" line2="15-minute call." className="mt-3" />
+          <p className="mt-4 text-lg text-char/75">
+            Tell us a little about where you are now. We&rsquo;ll call you back to talk it through, then send you a
+            shortlist of routes that fit.
+          </p>
+          <ul className="mt-8 space-y-3">
+            {["Free, with no obligation", "Honest advice, no hard sell", "Any age, any background"].map((t) => (
+              <li key={t} className="flex items-center gap-3 text-char/85">
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-deep text-white">
+                  <IconCheck className="h-3.5 w-3.5" />
+                </span>
+                {t}
+              </li>
+            ))}
+          </ul>
 
-        <ul className="mt-6 flex flex-wrap justify-center gap-2.5" aria-label="What to expect">
-          <li className="chip bg-white/10 border-white/15 text-[#EFEAE0]">
-            <span aria-hidden="true">⏱️</span> Reply within 1 working day
-          </li>
-          <li className="chip bg-white/10 border-white/15 text-[#EFEAE0]">
-            <span aria-hidden="true">🔒</span> No spam, ever
-          </li>
-        </ul>
-
-        {status === "success" ? (
-          <div
-            role="status"
-            className="mt-10 mx-auto max-w-md rounded-xl border border-brass/40 bg-white/5 p-8 text-center"
-          >
-            <p className="text-2xl" aria-hidden="true">✅</p>
-            <p className="mt-3 font-serif text-xl font-semibold">You&rsquo;re in!</p>
-            <p className="mt-2 text-[#C6D8CC] text-[15px]">
-              Thanks — that&rsquo;s landed with us. We&rsquo;ll reply within one working
-              day with a couple of times that work.
-            </p>
-            <button
-              type="button"
-              onClick={() => setStatus("idle")}
-              className="mt-5 text-sm underline underline-offset-2 text-[#C6D8CC] hover:text-cream"
-            >
-              Send another response
-            </button>
+          <div className="mt-10 rounded-2xl border border-line bg-white p-6">
+            <p className="font-semibold text-forest">Prefer to talk now?</p>
+            <a href={site.phoneHref} className="mt-3 flex items-center gap-3 text-xl font-semibold text-deep hover:text-forest">
+              <IconPhone className="h-5 w-5 text-brass" />
+              {site.phone}
+            </a>
+            <a href={`mailto:${site.email}`} className="mt-2 flex items-center gap-3 text-char/75 hover:text-forest">
+              <IconMail className="h-5 w-5 text-brass" />
+              {site.email}
+            </a>
           </div>
-        ) : (
-          <form
-            className="mt-10 mx-auto max-w-md text-left space-y-4"
-            onSubmit={handleSubmit}
-          >
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-[#C6D8CC] mb-1.5">
-                Your name
-              </label>
-              <input
-                type="text"
-                id="name"
-                name="name"
-                required
-                autoComplete="name"
-                className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-cream placeholder:text-white/40 focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass"
-                placeholder="First name is fine"
-              />
-            </div>
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-[#C6D8CC] mb-1.5">
-                Email
-              </label>
-              <input
-                type="email"
-                id="email"
-                name="email"
-                required
-                autoComplete="email"
-                className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-cream placeholder:text-white/40 focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass"
-                placeholder="you@email.com"
-              />
-            </div>
-            <div>
-              <label htmlFor="phone" className="block text-sm font-medium text-[#C6D8CC] mb-1.5">
-                Phone number
-              </label>
-              <input
-                type="tel"
-                id="phone"
-                name="phone"
-                required
-                inputMode="tel"
-                autoComplete="tel"
-                pattern="(\+?44\s?|0)[\d\s()-]{9,13}"
-                aria-describedby="phone-hint"
-                className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-cream placeholder:text-white/40 focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass"
-                placeholder="07700 900123"
-              />
-              <p id="phone-hint" className="mt-1.5 text-xs text-[#8FA898]">
-                UK mobile or landline. We only use this to ring you about your
-                enquiry.
-              </p>
-            </div>
-            <div>
-              <label htmlFor="message" className="block text-sm font-medium text-[#C6D8CC] mb-1.5">
-                Where are you at right now? <span className="text-white/50">(optional)</span>
-              </label>
-              <textarea
-                id="message"
-                name="message"
-                rows={3}
-                className="w-full rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-cream placeholder:text-white/40 focus:border-brass focus:outline-none focus:ring-1 focus:ring-brass resize-y"
-                placeholder="e.g. finishing Level 3, looking at nursing vs. something else…"
-              />
-            </div>
+        </div>
 
-            {status === "error" && (
-              <p role="alert" className="text-sm text-[#F4B4A8]">
-                Something went wrong sending that — please try again, or email
-                us directly below.
+        <div className="lg:col-span-7">
+          {status === "success" ? (
+            <div role="status" className="rounded-2xl border border-line bg-white p-8 shadow-[0_20px_50px_-30px_rgba(18,48,42,0.35)] sm:p-12">
+              <span className="flex h-12 w-12 items-center justify-center rounded-full bg-deep text-white">
+                <IconCheck className="h-6 w-6" />
+              </span>
+              <h3 className="mt-6 text-2xl font-semibold text-forest">Thank you, your request is in</h3>
+              <p className="mt-3 max-w-[46ch] text-char/75">
+                We&rsquo;ll call you on the number you gave us to find a time that works. If you&rsquo;d rather not
+                wait, call {site.phone}.
               </p>
-            )}
-
-            <button
-              type="submit"
-              disabled={status === "submitting"}
-              className="w-full inline-flex items-center justify-center rounded-full bg-brass px-7 py-3.5 text-base font-medium text-char hover:bg-[#B58235] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-cream focus-visible:outline-offset-2 disabled:opacity-60 disabled:cursor-not-allowed"
+              <button type="button" onClick={() => setStatus("idle")} className="btn btn-outline mt-8">
+                Send another request
+              </button>
+            </div>
+          ) : (
+            <form
+              noValidate
+              onSubmit={handleSubmit}
+              className="rounded-2xl border border-line bg-white p-6 shadow-[0_20px_50px_-30px_rgba(18,48,42,0.35)] sm:p-10"
             >
-              {status === "submitting" ? "Sending…" : "Send & request a time"}
-            </button>
-          </form>
-        )}
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="name" className={labelCls}>
+                    Your name
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    required
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? "name-error" : undefined}
+                    onBlur={onBlur("name")}
+                    onChange={onChange("name")}
+                    className={`${field} ${fieldBorder("name")}`}
+                  />
+                  {errorText("name")}
+                </div>
+                <div>
+                  <label htmlFor="phone" className={labelCls}>
+                    Phone number
+                  </label>
+                  <input
+                    id="phone"
+                    name="phone"
+                    type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    required
+                    placeholder="07700 900123"
+                    aria-invalid={Boolean(errors.phone)}
+                    aria-describedby={errors.phone ? "phone-error" : undefined}
+                    onBlur={onBlur("phone")}
+                    onChange={onChange("phone")}
+                    className={`${field} ${fieldBorder("phone")}`}
+                  />
+                  {errorText("phone")}
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="email" className={labelCls}>
+                    Email {optional}
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? "email-error" : undefined}
+                    onBlur={onBlur("email")}
+                    onChange={onChange("email")}
+                    className={`${field} ${fieldBorder("email")}`}
+                  />
+                  {errorText("email")}
+                </div>
+              </div>
 
-        <p className="mt-6 text-sm text-[#8FA898]">
-          Prefer to skip the form? Email{" "}
-          <a
-            href="mailto:sageconsultuk@gmail.com"
-            className="underline underline-offset-2 hover:text-cream"
-          >
-            sageconsultuk@gmail.com
-          </a>
-        </p>
-      </div>
+              <fieldset className="mt-6">
+                <legend className={labelCls}>Which sounds most like you? {optional}</legend>
+                <div className="mt-1 flex flex-wrap gap-2">
+                  {[...audiences.map((a) => a.who), "Something else"].map((who) => (
+                    <label key={who} className="cursor-pointer">
+                      <input type="radio" name="audience" value={who} className="peer sr-only" />
+                      <span className="inline-flex min-h-10 items-center rounded-full border border-[#cfd6cc] bg-white px-4 text-sm text-char transition-colors hover:border-deep peer-checked:border-deep peer-checked:bg-deep peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass">
+                        {who}
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+
+              <div className="mt-6">
+                <label htmlFor="message" className={labelCls}>
+                  Where are you now? {optional}
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={3}
+                  placeholder="For example: finished college last year, working full-time, interested in nursing."
+                  className={`${field} resize-y border-[#cfd6cc] focus:border-deep`}
+                />
+              </div>
+
+              <div className="mt-6 space-y-4 rounded-xl bg-mist p-5">
+                <label className="flex cursor-pointer items-start gap-3">
+                  <input type="checkbox" name="under18" className="mt-1 h-[18px] w-[18px] shrink-0 accent-[#2f4a3c]" />
+                  <span className="text-sm text-char/80">
+                    I&rsquo;m under 18. We&rsquo;ll invite a parent or carer onto the call.
+                  </span>
+                </label>
+                <div>
+                  <label className="flex cursor-pointer items-start gap-3">
+                    <input
+                      type="checkbox"
+                      name="consent"
+                      required
+                      aria-invalid={Boolean(errors.consent)}
+                      aria-describedby={errors.consent ? "consent-error" : undefined}
+                      onChange={onChange("consent")}
+                      onBlur={onBlur("consent")}
+                      className="mt-1 h-[18px] w-[18px] shrink-0 accent-[#2f4a3c]"
+                    />
+                    <span className="text-sm text-char/80">{CONSENT_TEXT}</span>
+                  </label>
+                  {errorText("consent")}
+                </div>
+              </div>
+
+              {status === "error" && (
+                <p role="alert" className="mt-6 rounded-lg border border-[#f3c4bf] bg-[#fdf2f1] p-4 text-sm text-char">
+                  Your request didn&rsquo;t send. Your details are still here, so try again, or call us on{" "}
+                  <a href={site.phoneHref} className="font-semibold underline">
+                    {site.phone}
+                  </a>
+                  .
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={status === "submitting"}
+                className="btn btn-brass mt-8 w-full disabled:cursor-wait disabled:opacity-70"
+              >
+                {status === "submitting" ? "Sending…" : "Book my free call"}
+              </button>
+              <p className="mt-4 text-center text-xs text-char/55">
+                We use your details only to arrange your call. {site.independent}
+              </p>
+            </form>
+          )}
+        </div>
+      </Container>
     </section>
   );
 }
