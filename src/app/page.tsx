@@ -3,6 +3,7 @@ import { HeroSlider } from "@/components/HeroSlider";
 import { Discover, Facts, Routes, Split, Steps } from "@/components/sections";
 import { MythSlider, PeopleCarousel } from "@/components/carousels";
 import { FAQ } from "@/components/FAQ";
+import { PopularCourses } from "@/components/PopularCourses";
 import { BookCTA } from "@/components/BookCTA";
 import { Footer } from "@/components/Footer";
 
@@ -19,6 +20,7 @@ export default function Home() {
         <Split />
         <Steps />
         <Routes />
+        <PopularCourses />
         <PeopleCarousel />
         <MythSlider />
         <Facts />

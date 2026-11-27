@@ -24,7 +24,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5">
               {navItems.map((item) => (
                 <li key={item.href}>
-                  <Link href={item.href} className="text-white/85 hover:text-white">
+                  <Link href={item.href} className="link-slide text-white/85 hover:text-white">
                     {item.label}
                   </Link>
                 </li>
@@ -47,15 +47,15 @@ export function Footer() {
             <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/60">Contact</h2>
             <ul className="mt-4 space-y-3">
               <li>
-                <a href={site.phoneHref} className="flex items-center gap-3 text-white/90 hover:text-white">
-                  <IconPhone className="h-5 w-5 text-brass" />
-                  {site.phone}
+                <a href={site.phoneHref} className="group flex items-center gap-3 text-white/90 hover:text-white">
+                  <IconPhone className="icon-pop h-5 w-5 text-brass" />
+                  <span className="link-slide">{site.phone}</span>
                 </a>
               </li>
               <li>
-                <a href={`mailto:${site.email}`} className="flex items-center gap-3 break-all text-white/90 hover:text-white">
-                  <IconMail className="h-5 w-5 shrink-0 text-brass" />
-                  {site.email}
+                <a href={`mailto:${site.email}`} className="group flex items-center gap-3 break-all text-white/90 hover:text-white">
+                  <IconMail className="icon-pop h-5 w-5 shrink-0 text-brass" />
+                  <span className="link-slide">{site.email}</span>
                 </a>
               </li>
               <li className="pl-8 text-white/70">{site.social}</li>

@@ -64,10 +64,18 @@ export function PageShell({
                 </ol>
               </nav>
               <h1 className="mt-6 text-[clamp(2.6rem,6.5vw,5.5rem)] font-semibold leading-[0.95] tracking-[-0.04em]">
-                <span className="block text-brass">{line1}</span>
-                <span className="block">{line2}</span>
+                <span className="rise-in block text-brass" style={{ ["--d" as string]: "100ms" }}>
+                  {line1}
+                </span>
+                <span className="rise-in block" style={{ ["--d" as string]: "250ms" }}>
+                  {line2}
+                </span>
               </h1>
-              {intro && <p className="mt-6 max-w-[52ch] text-lg text-white/90">{intro}</p>}
+              {intro && (
+                <p className="rise-in mt-6 max-w-[52ch] text-lg text-white/90" style={{ ["--d" as string]: "400ms" }}>
+                  {intro}
+                </p>
+              )}
             </div>
           </div>
         </section>

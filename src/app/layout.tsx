@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Lora, Poppins } from "next/font/google";
 import "./globals.css";
+import { ScrollReveal } from "@/components/ScrollReveal";
 
 /* Brand Book 05: Poppins for headings and body, Lora italic for the
    occasional pull line. Never Montserrat. */
@@ -55,7 +56,10 @@ export default function RootLayout({
       data-scroll-behavior="smooth"
       className={`${poppins.variable} ${lora.variable} h-full`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        {children}
+        <ScrollReveal />
+      </body>
     </html>
   );
 }

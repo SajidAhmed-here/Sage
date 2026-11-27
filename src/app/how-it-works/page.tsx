@@ -65,7 +65,7 @@ export default function Page() {
           </div>
           <div className="mx-auto mt-14 grid max-w-6xl gap-5 lg:grid-cols-3">
             {detail.map((d, i) => (
-              <article key={d.title} className="card p-7 sm:p-8">
+              <article key={d.title} className="card card-hover p-7 sm:p-8">
                 <p className="text-xs font-medium tracking-[0.14em] text-char/45">STEP 0{i + 1}</p>
                 <h3 className="mt-2 text-2xl font-normal text-mid">{d.title}</h3>
                 <p className="mt-1 text-char/65">{d.lead}</p>
@@ -81,11 +81,11 @@ export default function Page() {
             ))}
           </div>
           <div className="mx-auto mt-5 grid max-w-6xl gap-5 md:grid-cols-2">
-            <div className="glass rounded-2xl p-7">
+            <div className="glass lift rounded-2xl p-7">
               <h3 className="text-xl font-normal text-mid">Under 18?</h3>
               <p className="mt-1 text-char/70">We&rsquo;ll invite a parent or carer onto the call, so everyone hears the same thing.</p>
             </div>
-            <div className="glass rounded-2xl p-7">
+            <div className="glass lift rounded-2xl p-7">
               <h3 className="text-xl font-normal text-mid">Changed your mind?</h3>
               <p className="mt-1 text-char/70">
                 Reply STOP to any text, or tell us on the phone. We stop straight away, across every channel.

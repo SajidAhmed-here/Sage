@@ -169,6 +169,15 @@ export const courses: Course[] = raw.map((c) => {
   };
 });
 
+/* Split "BSc (Hons) Psychology…" into the award and the subject name, so the
+   award can sit quietly above the title. */
+const AWARD = /^(BSc \(Hons\)|BA \(Hons\)|LLB \(Hons\)|MSc|FdA|FdSc|HND in)\s+/;
+export function splitTitle(title: string) {
+  const m = title.match(AWARD);
+  if (!m) return { award: "", name: title };
+  return { award: m[1] === "HND in" ? "HND" : m[1], name: title.slice(m[0].length) };
+}
+
 /** Every city with at least one course, in display order. */
 export const courseCities = cityOrder.filter((city) => courses.some((c) => c.cities.includes(city)));
 

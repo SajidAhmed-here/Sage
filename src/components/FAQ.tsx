@@ -40,8 +40,10 @@ export function FAQ({
                 <li
                   key={item.id}
                   id={item.id}
-                  className={`scroll-mt-28 rounded-xl border transition-colors ${
-                    isOpen ? "border-pale bg-mist" : "border-line bg-white"
+                  className={`scroll-mt-28 rounded-xl border transition-[background-color,border-color,box-shadow] duration-300 ${
+                    isOpen
+                      ? "border-pale bg-mist"
+                      : "border-line bg-white hover:border-pale hover:shadow-[0_14px_30px_-20px_rgba(18,48,42,0.35)]"
                   }`}
                 >
                   <h3>
@@ -51,13 +53,13 @@ export function FAQ({
                       aria-expanded={isOpen}
                       aria-controls={`faq-panel-${item.id}`}
                       onClick={() => setOpen(isOpen ? null : item.id)}
-                      className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+                      className="group flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
                     >
-                      <span className="text-[17px] font-medium text-forest">{item.q}</span>
+                      <span className="text-[17px] font-medium text-forest transition-colors group-hover:text-mid">{item.q}</span>
                       <span
                         aria-hidden="true"
-                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-                          isOpen ? "bg-deep text-white" : "bg-mist text-deep"
+                        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-[background-color,color,transform] duration-300 ${
+                          isOpen ? "rotate-180 bg-deep text-white" : "bg-mist text-deep group-hover:rotate-90 group-hover:bg-deep group-hover:text-white"
                         }`}
                       >
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round">
@@ -72,7 +74,7 @@ export function FAQ({
                     role="region"
                     aria-labelledby={`faq-btn-${item.id}`}
                     hidden={!isOpen}
-                    className="px-6 pb-6"
+                    className="faq-panel px-6 pb-6"
                   >
                     <p className="max-w-[64ch] text-char/75">{item.a}</p>
                   </div>

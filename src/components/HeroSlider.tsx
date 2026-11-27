@@ -12,16 +12,23 @@ import imgNotes from "@/assets/photos/hero-taking-notes.jpg";
 import imgParent from "@/assets/photos/hero-parent-laptop.jpg";
 import imgCity from "@/assets/photos/hero-manchester.jpg";
 
-/* The active slide's progress ring is a CSS animation and doubles as the
-   timer: when it ends, the next slide shows. Reduced motion = no autoplay. */
+/* The active slide's progress bar is a CSS animation and doubles as the
+   timer: when it ends, the next slide shows. Autoplay keeps running on
+   hover; it pauses only for the pause button or keyboard focus inside. */
 const SLIDE_MS = 7000;
 
+/** Bold, brass-marked key fact inside a slide's supporting line. */
+function Hi({ children }: { children: React.ReactNode }) {
+  return <strong className="hero-hi">{children}</strong>;
+}
+
 type Slide = {
-  /** First word(s), top-left, in brass. */
+  /** First word(s), in brass. */
   a: string;
-  /** Second word(s), bottom-right, in white. */
+  /** Second word(s), in white, directly underneath. */
   b: string;
-  sub: string;
+  /** Supporting line. Key facts go in <Hi> so they stand out. */
+  sub: React.ReactNode;
   image: StaticImageData;
   alt: string;
   focus: string;
@@ -31,7 +38,11 @@ const slides: Slide[] = [
   {
     a: "Your next",
     b: "step.",
-    sub: "Free, independent guidance on what comes next in education.",
+    sub: (
+      <>
+        <Hi>Free, independent guidance</Hi> on what comes next in education.
+      </>
+    ),
     image: imgWalking,
     alt: "A group of young people walking and laughing together on a city street",
     focus: "50% 45%",
@@ -39,7 +50,12 @@ const slides: Slide[] = [
   {
     a: "Any",
     b: "age.",
-    sub: "There's no upper age limit. Plenty of people start a degree in their 30s, 40s and beyond.",
+    sub: (
+      <>
+        There&rsquo;s <Hi>no upper age limit</Hi>. Plenty of people start a degree in their{" "}
+        <Hi>30s, 40s and beyond</Hi>.
+      </>
+    ),
     image: imgMature,
     alt: "A woman in glasses studying at a laptop and taking notes",
     focus: "45% 30%",
@@ -47,7 +63,11 @@ const slides: Slide[] = [
   {
     a: "Another",
     b: "way in.",
-    sub: "No A-levels? Degrees with a foundation year are designed for exactly this.",
+    sub: (
+      <>
+        <Hi>No A-levels?</Hi> Degrees with a <Hi>foundation year</Hi> are designed for exactly this.
+      </>
+    ),
     image: imgNotes,
     alt: "A student writing notes beside a laptop",
     focus: "45% 30%",
@@ -55,7 +75,11 @@ const slides: Slide[] = [
   {
     a: "Around",
     b: "your life.",
-    sub: "Some courses run on evenings or set days. We'll show you which.",
+    sub: (
+      <>
+        Some courses run on <Hi>evenings or set days</Hi>. We&rsquo;ll show you which.
+      </>
+    ),
     image: imgParent,
     alt: "A parent typing at a desk while their child draws beside them",
     focus: "50% 72%",
@@ -63,7 +87,11 @@ const slides: Slide[] = [
   {
     a: cityCountWord,
     b: "cities.",
-    sub: `${cities.slice(0, -1).join(", ")} and ${cities[cities.length - 1]}.`,
+    sub: (
+      <>
+        Courses in <Hi>{cities.slice(0, -1).join(", ")}</Hi> and <Hi>{cities[cities.length - 1]}</Hi>.
+      </>
+    ),
     image: imgCity,
     alt: "Aerial view of the Manchester skyline",
     focus: "50% 50%",
@@ -73,12 +101,11 @@ const slides: Slide[] = [
 export function HeroSlider() {
   const [index, setIndex] = useState(0);
   const [userPaused, setUserPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const touchX = useRef<number | null>(null);
 
   const count = slides.length;
-  const paused = userPaused || hovered || focused;
+  const paused = userPaused || focused;
   const go = useCallback((i: number) => setIndex(((i % count) + count) % count), [count]);
   const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -86,9 +113,10 @@ export function HeroSlider() {
     <section aria-roledescription="carousel" aria-label="Introducing Sage" className="relative px-3 pt-3 sm:px-5 sm:pt-4">
       <div
         className="relative isolate h-[min(82svh,760px)] min-h-[560px] overflow-hidden rounded-[28px] bg-forest text-white"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
-        onFocus={() => setFocused(true)}
+        onFocus={(e) => {
+          // Keyboard focus pauses (accessibility); mouse clicks on the arrows don't.
+          if (e.target.matches(":focus-visible")) setFocused(true);
+        }}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
         }}
@@ -131,15 +159,13 @@ export function HeroSlider() {
                 <div aria-hidden="true" className="absolute inset-0 -z-10 bg-forest/35" />
                 <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-forest/70 via-transparent to-forest/30" />
 
-                {/* Staggered two-word headline */}
-                <div className="mx-auto flex h-full max-w-[1200px] flex-col justify-center px-6 pb-24 sm:px-12">
-                  <Heading className="font-semibold leading-[0.92] tracking-[-0.045em]">
-                    <span className="hero-word-a block text-[clamp(3.25rem,10.5vw,9.5rem)] text-brass">{s.a}</span>
-                    <span className="hero-word-b block text-right text-[clamp(3.25rem,10.5vw,9.5rem)] text-white">
-                      {s.b}
-                    </span>
+                {/* Two-word headline, supporting line right underneath */}
+                <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col justify-center px-6 pb-24 sm:px-12">
+                  <Heading className="text-[clamp(3rem,8.5vw,7.5rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
+                    <span className="hero-word-a block text-brass">{s.a}</span>
+                    <span className="hero-word-b block text-white">{s.b}</span>
                   </Heading>
-                  <p className="hero-sub mt-6 max-w-[34ch] text-base text-white/90 sm:-mt-[clamp(3.5rem,8vw,7.5rem)] sm:text-lg">
+                  <p className="hero-sub mt-5 max-w-[40ch] text-lg font-medium leading-relaxed text-white sm:mt-6 sm:text-xl">
                     {s.sub}
                   </p>
                 </div>
@@ -213,7 +239,7 @@ function RoundButton({
       aria-label={label}
       title={label}
       aria-pressed={pressed}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white hover:text-forest"
+      className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/50 bg-white/10 text-white backdrop-blur-sm transition-[background-color,color,transform] duration-200 hover:scale-110 hover:bg-white hover:text-forest active:scale-95"
     >
       <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
         {children}

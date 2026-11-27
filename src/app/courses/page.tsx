@@ -31,7 +31,7 @@ export default function Page() {
       focus="60% 30%"
     >
       <CourseFinder />
-      <Routes showLink={false} />
+      <Routes />
 
       <section aria-labelledby="patterns-heading" className="pb-20 sm:pb-28">
         <Container>
@@ -41,7 +41,7 @@ export default function Page() {
           </div>
           <ul className="mx-auto mt-14 grid max-w-5xl gap-5 md:grid-cols-3">
             {patterns.map((p) => (
-              <li key={p.title} className="card p-7">
+              <li key={p.title} className="card card-hover p-7">
                 <span className="text-brass">{p.icon}</span>
                 <h3 className="mt-4 text-2xl font-normal text-mid">{p.title}</h3>
                 <p className="mt-2 text-char/70">{p.text}</p>

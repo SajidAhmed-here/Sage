@@ -58,7 +58,7 @@ export default function Page() {
           </div>
           <div className="mx-auto mt-14 grid max-w-5xl gap-5 md:grid-cols-2">
             {audiences.map((a) => (
-              <article key={a.who} className="card p-7 sm:p-8">
+              <article key={a.who} className="card card-hover p-7 sm:p-8">
                 <p className="text-xs font-medium uppercase tracking-[0.14em] text-char/45">{a.detail}</p>
                 <h3 className="mt-1 text-2xl font-normal text-mid">{a.who}</h3>
                 <ul className="mt-5 space-y-3">

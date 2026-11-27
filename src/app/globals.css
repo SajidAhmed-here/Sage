@@ -97,10 +97,23 @@ h3 {
     font-weight: 500;
     font-size: 0.9375rem;
     transition:
-      background-color 160ms ease,
-      color 160ms ease,
-      border-color 160ms ease,
-      box-shadow 160ms ease;
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 250ms ease,
+      transform 250ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px -14px rgba(18, 48, 42, 0.55);
+  }
+  .btn:active {
+    transform: translateY(0) scale(0.98);
+    box-shadow: none;
+  }
+  .btn:disabled {
+    transform: none;
+    box-shadow: none;
   }
   .btn-brass {
     background: var(--brass);
@@ -108,6 +121,7 @@ h3 {
   }
   .btn-brass:hover {
     background: #d39f4d;
+    box-shadow: 0 14px 28px -14px rgba(198, 145, 62, 0.8);
   }
   .btn-deep {
     background: var(--deep);
@@ -158,10 +172,135 @@ h3 {
       transform 200ms ease;
   }
   .card-hover:hover {
-    border-color: #d3d9cf;
-    box-shadow: 0 12px 32px -16px rgba(18, 48, 42, 0.22);
-    transform: translateY(-2px);
+    border-color: #c9d2c4;
+    box-shadow: 0 22px 44px -22px rgba(18, 48, 42, 0.35);
+    transform: translateY(-6px);
   }
+
+  /* Generic lift for glass panels, pills and other hoverable blocks. */
+  .lift {
+    transition:
+      transform 300ms cubic-bezier(0.2, 0.7, 0.2, 1),
+      box-shadow 300ms ease,
+      background-color 300ms ease;
+  }
+  .lift:hover {
+    transform: translateY(-5px);
+    box-shadow:
+      0 1px 0 rgba(255, 255, 255, 0.8) inset,
+      0 28px 50px -28px rgba(18, 48, 42, 0.45);
+  }
+
+  /* Icons that pop when their card is hovered. */
+  .icon-pop {
+    transition:
+      transform 350ms cubic-bezier(0.34, 1.56, 0.64, 1),
+      background-color 250ms ease,
+      color 250ms ease;
+  }
+  .group:hover .icon-pop {
+    transform: scale(1.12) rotate(-6deg);
+  }
+
+  /* Underline that slides in from the left. */
+  .link-slide {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition:
+      background-size 300ms ease,
+      color 200ms ease;
+  }
+  .link-slide:hover {
+    background-size: 100% 1px;
+  }
+
+  /* Photo that zooms gently when its container is hovered. */
+  .zoom-img {
+    transition: transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .group:hover .zoom-img {
+    transform: scale(1.05);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Scroll reveal (see ScrollReveal.tsx)                                */
+/* ------------------------------------------------------------------ */
+
+[data-reveal="out"] {
+  opacity: 0;
+  transform: translateY(32px);
+}
+[data-reveal="in"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 700ms ease var(--reveal-delay, 0ms),
+    transform 900ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+}
+
+/* Headline on dark sections */
+.headline.headline-light {
+  color: #fff;
+}
+.headline.headline-light em {
+  color: var(--brass);
+}
+
+/* Myths section: slowly drifting colour orbs and the answer entrance */
+@keyframes orb-drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(40px, 30px) scale(1.12);
+  }
+}
+.myth-orb {
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  animation: orb-drift 14s ease-in-out infinite;
+}
+.myth-orb-2 {
+  animation-duration: 18s;
+  animation-direction: reverse;
+}
+@keyframes myth-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+}
+.myth-in {
+  animation: myth-in 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* FAQ answer fades in when opened */
+@keyframes fade-down {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+.faq-panel:not([hidden]) {
+  animation: fade-down 350ms ease;
+}
+
+/* Inner-page banner title entrance */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+.rise-in {
+  animation: rise-in 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0ms);
 }
 
 /* ------------------------------------------------------------------ */
@@ -205,7 +344,7 @@ h3 {
     transform: translateY(0) rotate(var(--r, 0deg));
   }
   50% {
-    transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 4deg));
+    transform: translateY(-14px) rotate(var(--r, 0deg));
   }
 }
 .float {
@@ -271,6 +410,23 @@ h3 {
 .hero-sub {
   transform: translateY(12px);
 }
+/* Key facts in the slide's supporting line: bold, with a brass marker
+   that sweeps in once the line has appeared. */
+.hero-hi {
+  font-weight: 700;
+  color: #fff;
+  padding: 0 0.15em;
+  margin: 0 -0.05em;
+  border-radius: 0.2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: linear-gradient(rgba(198, 145, 62, 0.85), rgba(198, 145, 62, 0.85)) 0 88% / 0 42% no-repeat;
+  transition: background-size 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.hero-slide[data-active="true"] .hero-hi {
+  background-size: 100% 42%;
+  transition-delay: 1000ms;
+}
 .hero-slide[data-active="true"] .hero-word-a,
 .hero-slide[data-active="true"] .hero-word-b,
 .hero-slide[data-active="true"] .hero-sub {
@@ -315,8 +471,26 @@ h3 {
   .hero-sub,
   .card,
   .btn,
-  .btn .arrow {
+  .btn .arrow,
+  .lift,
+  .icon-pop,
+  .zoom-img,
+  .hero-hi {
     transition: none !important;
+  }
+  .btn:hover,
+  .btn:active,
+  .card-hover:hover,
+  .lift:hover,
+  .group:hover .icon-pop,
+  .group:hover .zoom-img {
+    transform: none !important;
+  }
+  .faq-panel:not([hidden]),
+  .rise-in,
+  .myth-in,
+  .myth-orb {
+    animation: none;
   }
   .hero-media,
   .hero-word-a,

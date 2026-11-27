@@ -72,8 +72,10 @@ export function TextLink({ href, children }: { href: string; children: React.Rea
 export function IconBadge({ children, tone = "mist" }: { children: React.ReactNode; tone?: "mist" | "brass" }) {
   return (
     <span
-      className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
-        tone === "brass" ? "bg-brass/15 text-[#8a6224]" : "bg-mist text-deep"
+      className={`icon-pop inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full ${
+        tone === "brass"
+          ? "bg-brass/15 text-[#8a6224] group-hover:bg-brass group-hover:text-white"
+          : "bg-mist text-deep group-hover:bg-deep group-hover:text-white"
       }`}
     >
       {children}

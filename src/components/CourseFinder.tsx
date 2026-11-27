@@ -1,21 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { Container } from "./ui";
 import { Headline, Kicker } from "./sections";
 import { IconPin } from "./icons";
-import { courseCities, courses, entryNote, levels, subjects, type LevelId } from "@/lib/courses";
+import { courseCities, courses, entryNote, levels, splitTitle, subjects, type LevelId } from "@/lib/courses";
+import { coursePhoto } from "@/lib/courseImages";
 import { bookHref } from "@/lib/nav";
-
-/* Split "BSc (Hons) Psychology…" into the award and the subject name, so the
-   award can sit quietly above the title. */
-const AWARD = /^(BSc \(Hons\)|BA \(Hons\)|LLB \(Hons\)|MSc|FdA|FdSc|HND in)\s+/;
-function splitTitle(title: string) {
-  const m = title.match(AWARD);
-  if (!m) return { award: "", name: title };
-  return { award: m[1] === "HND in" ? "HND" : m[1], name: title.slice(m[0].length) };
-}
 
 const selectCls =
   "h-11 w-full appearance-none rounded-full border border-line bg-white pl-4 pr-10 text-sm text-char focus:border-deep focus:outline-none focus:ring-2 focus:ring-deep/20";
@@ -25,6 +18,20 @@ export function CourseFinder() {
   const [level, setLevel] = useState<LevelId | "all">("all");
   const [city, setCity] = useState("all");
   const [subject, setSubject] = useState("all");
+
+  // Links from the home page can preselect a subject or a search, e.g.
+  // /courses?subject=Health%20and%20social%20care#course-list
+  // Read after hydration (not in initial state) so server and client HTML match.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      const p = new URLSearchParams(window.location.search);
+      const s = p.get("subject");
+      const q = p.get("q");
+      if (s && (subjects as readonly string[]).includes(s)) setSubject(s);
+      if (q) setQuery(q);
+    });
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -154,7 +161,8 @@ export function CourseFinder() {
             </div>
           </div>
         ) : (
-          <div className="mt-6 space-y-14">
+          // data-reveal="skip": let each card animate in on its own, not the whole list at once.
+          <div className="mt-6 space-y-14" data-reveal="skip">
             {groups.map((g) => (
               <div key={g.id}>
                 <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-4">
@@ -163,37 +171,63 @@ export function CourseFinder() {
                   </h3>
                   <p className="text-sm text-char/60">{g.blurb}</p>
                 </div>
-                <ul className="mt-5 grid gap-4 md:grid-cols-2">
+                <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {g.items.map((c) => {
                     const { award, name } = splitTitle(c.title);
+                    // Vary the photo by how many of this subject came before it in the group.
+                    const n = g.items.slice(0, g.items.indexOf(c)).filter((x) => x.subject === c.subject).length;
+                    const photo = coursePhoto(c, n);
                     return (
-                      <li key={c.id} className="card card-hover flex flex-col p-5 sm:p-6">
-                        <div className="flex flex-wrap items-center gap-2">
-                          {award && <span className="text-xs font-semibold tracking-wide text-mid">{award}</span>}
-                          {c.isNew && (
-                            <span className="rounded-full bg-brass/15 px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-[#8a6224]">
-                              New
-                            </span>
-                          )}
-                          {c.online && (
-                            <span className="rounded-full bg-mist px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-deep">
-                              Online, part-time
-                            </span>
-                          )}
+                      <li key={c.id} className="card card-hover group flex flex-col overflow-hidden">
+                        <div className="relative aspect-[16/10] overflow-hidden bg-mist">
+                          <Image
+                            src={photo.src}
+                            alt=""
+                            fill
+                            placeholder="blur"
+                            sizes="(min-width: 1024px) 380px, (min-width: 640px) 50vw, 100vw"
+                            className="zoom-img object-cover"
+                            style={{ objectPosition: photo.focus }}
+                          />
+                          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/60 via-transparent to-transparent opacity-70 transition-opacity duration-500 group-hover:opacity-100" />
+                          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                            {award && (
+                              <span className="rounded-full bg-white/90 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-forest backdrop-blur">
+                                {award}
+                              </span>
+                            )}
+                            {c.isNew && (
+                              <span className="rounded-full bg-brass px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-forest">
+                                New
+                              </span>
+                            )}
+                            {c.online && (
+                              <span className="rounded-full bg-deep/90 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-white backdrop-blur">
+                                Online, part-time
+                              </span>
+                            )}
+                          </div>
+                          <p className="absolute bottom-3 left-4 text-xs font-medium text-white/90">{c.subject}</p>
                         </div>
-                        <h4 className="mt-1.5 text-lg font-normal leading-snug text-forest">{name}</h4>
-                        <p className="mt-1 text-sm text-char/55">{c.subject}</p>
-                        <div className="mt-4 flex flex-1 items-end justify-between gap-4">
-                          <p className="flex items-start gap-1.5 text-sm text-char/70">
+
+                        <div className="flex flex-1 flex-col p-5">
+                          <h4 className="text-lg font-normal leading-snug text-forest transition-colors group-hover:text-mid">{name}</h4>
+                          <p className="mt-3 flex items-start gap-1.5 text-sm text-char/70">
                             <IconPin className="mt-0.5 h-4 w-4 shrink-0 text-brass" />
-                            <span>{c.cities.length ? c.cities.join(" · ") : "Online"}{c.cities.length > 0 && c.online ? " · Online" : ""}</span>
+                            <span>
+                              {c.cities.length ? c.cities.join(" · ") : "Online"}
+                              {c.cities.length > 0 && c.online ? " · Online" : ""}
+                            </span>
                           </p>
                           <Link
                             href={bookHref}
-                            className="shrink-0 text-sm font-medium text-deep underline decoration-deep/30 underline-offset-4 hover:text-forest hover:decoration-forest"
+                            className="mt-auto inline-flex items-center gap-1.5 self-start pt-4 text-sm font-medium text-deep hover:text-forest"
                             aria-label={`Ask about ${c.title}`}
                           >
-                            Ask about this
+                            <span className="link-slide">Ask about this</span>
+                            <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">
+                              →
+                            </span>
                           </Link>
                         </div>
                       </li>

@@ -112,36 +112,120 @@ export function PeopleCarousel() {
 /* Myths: quote-style slider                                           */
 /* ------------------------------------------------------------------ */
 
+const MYTH_MS = 6500;
+
 export function MythSlider() {
   const [i, setI] = useState(0);
+  const [paused, setPaused] = useState(false);
   const n = myths.length;
   const go = (d: number) => setI((v) => (v + d + n) % n);
   const m = myths[i];
 
   return (
-    <section aria-labelledby="myths-heading" className="relative isolate overflow-hidden bg-mist py-20 sm:py-28">
-      <div className="glow left-[-6%] bottom-0 h-[320px] w-[320px] bg-white" />
-      <Container className="text-center">
-        <Kicker>Honest answers</Kicker>
-        <Headline id="myths-heading" line1="What people worry about" line2="before they call." className="mt-3" />
+    <section aria-labelledby="myths-heading" className="relative isolate overflow-hidden bg-forest py-16 text-white sm:py-24">
+      {/* Soft moving colour behind the panel */}
+      <div aria-hidden="true" className="myth-orb left-[-10%] top-[-20%] h-[460px] w-[460px] bg-mid/50" />
+      <div aria-hidden="true" className="myth-orb myth-orb-2 bottom-[-25%] right-[-8%] h-[420px] w-[420px] bg-brass/30" />
 
-        <div className="mx-auto mt-12 flex max-w-4xl items-center gap-4 sm:gap-8">
-          <Arrow dir="prev" label="Previous question" onClick={() => go(-1)} />
-          <figure className="flex-1" aria-live="polite">
-            <blockquote>
-              <p className="text-[clamp(1.6rem,3.4vw,2.4rem)] font-light leading-snug text-forest">&ldquo;{m.myth}&rdquo;</p>
-            </blockquote>
-            <figcaption className="mx-auto mt-5 max-w-[52ch] text-lg text-char/70">{m.fact}</figcaption>
-          </figure>
-          <Arrow dir="next" label="Next question" onClick={() => go(1)} />
+      <Container className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
+        {/* Left: heading and the four questions as tabs */}
+        <div className="lg:col-span-5">
+          <p className="text-sm text-white/60">Honest answers</p>
+          <Headline id="myths-heading" line1="What people worry about" line2="before they call." className="headline-light mt-3" />
+
+          <ul className="mt-8 space-y-1.5" aria-label="Common worries">
+            {myths.map((x, k) => {
+              const on = k === i;
+              return (
+                <li key={x.myth}>
+                  <button
+                    type="button"
+                    onClick={() => setI(k)}
+                    aria-pressed={on}
+                    className={`group relative flex w-full items-center gap-4 overflow-hidden rounded-2xl px-5 py-3.5 text-left transition-[background-color,transform] duration-300 ${
+                      on ? "bg-white/12" : "hover:translate-x-1.5 hover:bg-white/6"
+                    }`}
+                  >
+                    <span className={`text-sm tabular-nums transition-colors ${on ? "text-brass" : "text-white/40 group-hover:text-white/70"}`}>
+                      0{k + 1}
+                    </span>
+                    <span className={`flex-1 text-lg transition-colors ${on ? "text-white" : "text-white/65 group-hover:text-white"}`}>
+                      {x.myth}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={`transition-[opacity,transform] duration-300 ${on ? "translate-x-0 text-brass opacity-100" : "-translate-x-2 opacity-0 group-hover:translate-x-0 group-hover:opacity-60"}`}
+                    >
+                      →
+                    </span>
+                    {/* Progress bar on the active tab doubles as the autoplay timer */}
+                    {on && (
+                      <span aria-hidden="true" className="absolute inset-x-5 bottom-1 h-[2px] overflow-hidden rounded-full bg-white/10">
+                        <span
+                          key={`p-${i}`}
+                          className="slide-progress absolute inset-0 bg-brass"
+                          data-run="true"
+                          data-paused={paused}
+                          style={{ ["--slide-ms" as string]: `${MYTH_MS}ms` }}
+                          onAnimationEnd={() => go(1)}
+                        />
+                      </span>
+                    )}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
 
-        <div className="mt-8 flex justify-center gap-2" aria-hidden="true">
-          {myths.map((x, k) => (
-            <span key={x.myth} className={`h-1.5 rounded-full transition-all ${k === i ? "w-8 bg-deep" : "w-1.5 bg-deep/25"}`} />
-          ))}
+        {/* Right: the answer card */}
+        <div className="lg:col-span-7">
+          <figure
+            className="myth-card relative overflow-hidden rounded-[28px] border border-white/15 bg-white/[0.07] p-8 backdrop-blur-md transition-[border-color,background-color] duration-500 hover:border-brass/50 hover:bg-white/[0.1] sm:p-12"
+            aria-live="polite"
+            onFocus={(e) => e.target.matches(":focus-visible") && setPaused(true)}
+            onBlur={() => setPaused(false)}
+          >
+            <span aria-hidden="true" className="pointer-events-none absolute -right-2 -top-10 font-serif text-[16rem] leading-none text-brass/20">
+              &rdquo;
+            </span>
+            <div key={i} className="relative">
+              <p className="myth-in text-sm font-medium uppercase tracking-[0.16em] text-brass">They ask</p>
+              <blockquote className="myth-in [--d:80ms]">
+                <p className="mt-3 text-[clamp(2.2rem,4.6vw,3.6rem)] font-light leading-tight tracking-tight">&ldquo;{m.myth}&rdquo;</p>
+              </blockquote>
+              <p className="myth-in mt-8 text-sm font-medium uppercase tracking-[0.16em] text-white/50 [--d:200ms]">We say</p>
+              <figcaption className="myth-in mt-2 max-w-[46ch] text-xl leading-relaxed text-white/90 [--d:280ms]">{m.fact}</figcaption>
+            </div>
+
+            <div className="relative mt-10 flex items-center justify-between gap-4 border-t border-white/10 pt-6">
+              <p className="text-sm tabular-nums text-white/50">
+                <span className="text-white">0{i + 1}</span> / 0{n}
+              </p>
+              <div className="flex gap-2">
+                <DarkArrow dir="prev" label="Previous question" onClick={() => go(-1)} />
+                <DarkArrow dir="next" label="Next question" onClick={() => go(1)} />
+              </div>
+            </div>
+          </figure>
         </div>
       </Container>
     </section>
+  );
+}
+
+function DarkArrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () => void; label: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      title={label}
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/25 text-white transition-[background-color,color,border-color,transform] duration-300 hover:scale-110 hover:border-brass hover:bg-brass hover:text-forest active:scale-95"
+    >
+      <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={dir === "prev" ? "M15 6l-6 6 6 6" : "M9 6l6 6-6 6"} />
+      </svg>
+    </button>
   );
 }
