@@ -27,8 +27,12 @@ type Slide = {
   a: string;
   /** Second word(s), in white, directly underneath. */
   b: string;
+  /** Short topic label shown at the top of the text card. */
+  tag: string;
   /** Supporting line. Key facts go in <Hi> so they stand out. */
   sub: React.ReactNode;
+  /** Where to go next for this topic. */
+  link: { href: string; label: string };
   image: StaticImageData;
   alt: string;
   focus: string;
@@ -38,6 +42,8 @@ const slides: Slide[] = [
   {
     a: "Your next",
     b: "step.",
+    tag: "Free guidance",
+    link: { href: "/how-it-works", label: "How it works" },
     sub: (
       <>
         <Hi>Free, independent guidance</Hi> on what comes next in education.
@@ -50,6 +56,8 @@ const slides: Slide[] = [
   {
     a: "Any",
     b: "age.",
+    tag: "Mature students",
+    link: { href: "/who-we-help", label: "Who we help" },
     sub: (
       <>
         There&rsquo;s <Hi>no upper age limit</Hi>. Plenty of people start a degree in their{" "}
@@ -63,6 +71,8 @@ const slides: Slide[] = [
   {
     a: "Another",
     b: "way in.",
+    tag: "Entry routes",
+    link: { href: "/courses#course-list", label: "Browse courses" },
     sub: (
       <>
         <Hi>No A-levels?</Hi> Degrees with a <Hi>foundation year</Hi> are designed for exactly this.
@@ -75,6 +85,8 @@ const slides: Slide[] = [
   {
     a: "Around",
     b: "your life.",
+    tag: "Flexible study",
+    link: { href: "/courses#patterns-heading", label: "Study patterns" },
     sub: (
       <>
         Some courses run on <Hi>evenings or set days</Hi>. We&rsquo;ll show you which.
@@ -87,9 +99,19 @@ const slides: Slide[] = [
   {
     a: cityCountWord,
     b: "cities.",
+    tag: "Locations",
+    link: { href: "/courses#cities", label: "See all locations" },
     sub: (
       <>
-        Courses in <Hi>{cities.slice(0, -1).join(", ")}</Hi> and <Hi>{cities[cities.length - 1]}</Hi>.
+        Courses with partner providers in <Hi>{cityCountWord.toLowerCase()} cities</Hi> across England.
+        {/* Cities as quiet tags: easy to scan, and they don't compete with the highlight. */}
+        <span className="mt-4 flex flex-wrap gap-1.5">
+          {cities.map((c) => (
+            <span key={c} className="rounded-full border border-line bg-white px-2.5 py-1 text-[13px] leading-none text-char/75">
+              {c}
+            </span>
+          ))}
+        </span>
       </>
     ),
     image: imgCity,
@@ -159,15 +181,35 @@ export function HeroSlider() {
                 <div aria-hidden="true" className="absolute inset-0 -z-10 bg-forest/35" />
                 <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-forest/70 via-transparent to-forest/30" />
 
-                {/* Two-word headline, supporting line right underneath */}
-                <div className="mx-auto flex h-full w-full max-w-[1200px] flex-col justify-center px-6 pb-24 sm:px-12">
-                  <Heading className="text-[clamp(3rem,8.5vw,7.5rem)] font-semibold leading-[0.95] tracking-[-0.045em]">
+                {/* Two zones: the big headline sits on the photo (left); the
+                    small text sits on a solid card (right) so it stays readable
+                    on any photo. The card is in the same place on every slide. */}
+                <div className="mx-auto grid h-full w-full max-w-[1200px] content-center gap-6 px-6 pb-24 sm:px-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-16">
+                  <Heading className="text-[clamp(3rem,8vw,7.25rem)] font-semibold leading-[0.95] tracking-[-0.045em] lg:col-span-7">
                     <span className="hero-word-a block text-brass">{s.a}</span>
                     <span className="hero-word-b block text-white">{s.b}</span>
                   </Heading>
-                  <p className="hero-sub mt-5 max-w-[40ch] text-lg font-medium leading-relaxed text-white sm:mt-6 sm:text-xl">
-                    {s.sub}
-                  </p>
+
+                  <div className="hero-panel lg:col-span-5 lg:col-start-8">
+                    <div className="rounded-3xl bg-cream/95 p-5 text-char shadow-[0_30px_60px_-30px_rgba(0,0,0,0.6)] backdrop-blur-md sm:p-8">
+                      <p className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.16em] text-mid">
+                        <span aria-hidden="true" className="h-px w-8 bg-brass" />
+                        {s.tag}
+                      </p>
+                      <p className="mt-3 max-w-[34ch] text-[17px] leading-relaxed text-char/80 sm:mt-4 sm:text-xl sm:leading-relaxed">
+                        {s.sub}
+                      </p>
+                      <Link
+                        href={s.link.href}
+                        className="group/link mt-4 hidden items-center gap-1.5 text-sm font-medium text-deep hover:text-forest sm:mt-6 sm:inline-flex"
+                      >
+                        <span className="link-slide">{s.link.label}</span>
+                        <span aria-hidden="true" className="transition-transform duration-300 group-hover/link:translate-x-1">
+                          →
+                        </span>
+                      </Link>
+                    </div>
+                  </div>
                 </div>
               </div>
             );

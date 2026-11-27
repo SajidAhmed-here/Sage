@@ -395,7 +395,7 @@ h3 {
 }
 .hero-word-a,
 .hero-word-b,
-.hero-sub {
+.hero-panel {
   opacity: 0;
   transition:
     opacity 800ms ease,
@@ -405,31 +405,30 @@ h3 {
   transform: translateX(-60px);
 }
 .hero-word-b {
-  transform: translateX(60px);
+  transform: translateX(-30px);
 }
-.hero-sub {
-  transform: translateY(12px);
+/* The text card slides in from the right, after the headline. */
+.hero-panel {
+  transform: translateX(48px);
 }
-/* Key facts in the slide's supporting line: bold, with a brass marker
-   that sweeps in once the line has appeared. */
+/* Key facts on the text card: bold dark text with a soft brass marker
+   that sweeps in once the card has landed. Dark on cream keeps contrast
+   well above WCAG AA. */
 .hero-hi {
-  font-weight: 700;
-  color: #fff;
-  padding: 0 0.15em;
-  margin: 0 -0.05em;
-  border-radius: 0.2em;
+  font-weight: 600;
+  color: var(--forest);
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  background: linear-gradient(rgba(198, 145, 62, 0.85), rgba(198, 145, 62, 0.85)) 0 88% / 0 42% no-repeat;
+  background: linear-gradient(rgba(198, 145, 62, 0.38), rgba(198, 145, 62, 0.38)) 0 90% / 0 38% no-repeat;
   transition: background-size 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 .hero-slide[data-active="true"] .hero-hi {
-  background-size: 100% 42%;
-  transition-delay: 1000ms;
+  background-size: 100% 38%;
+  transition-delay: 1200ms;
 }
 .hero-slide[data-active="true"] .hero-word-a,
 .hero-slide[data-active="true"] .hero-word-b,
-.hero-slide[data-active="true"] .hero-sub {
+.hero-slide[data-active="true"] .hero-panel {
   opacity: 1;
   transform: none;
 }
@@ -437,10 +436,10 @@ h3 {
   transition-delay: 200ms;
 }
 .hero-slide[data-active="true"] .hero-word-b {
-  transition-delay: 380ms;
+  transition-delay: 350ms;
 }
-.hero-slide[data-active="true"] .hero-sub {
-  transition-delay: 560ms;
+.hero-slide[data-active="true"] .hero-panel {
+  transition-delay: 550ms;
 }
 
 .slide-progress {
@@ -468,7 +467,7 @@ h3 {
   .hero-media,
   .hero-word-a,
   .hero-word-b,
-  .hero-sub,
+  .hero-panel,
   .card,
   .btn,
   .btn .arrow,
@@ -495,7 +494,7 @@ h3 {
   .hero-media,
   .hero-word-a,
   .hero-word-b,
-  .hero-sub {
+  .hero-panel {
     filter: none !important;
     transform: none !important;
   }
