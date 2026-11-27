@@ -174,9 +174,7 @@ export function CourseFinder() {
                 <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                   {g.items.map((c) => {
                     const { award, name } = splitTitle(c.title);
-                    // Vary the photo by how many of this subject came before it in the group.
-                    const n = g.items.slice(0, g.items.indexOf(c)).filter((x) => x.subject === c.subject).length;
-                    const photo = coursePhoto(c, n);
+                    const photo = coursePhoto(c);
                     return (
                       <li key={c.id} className="card card-hover group flex flex-col overflow-hidden">
                         <div className="relative aspect-[16/10] overflow-hidden bg-mist">

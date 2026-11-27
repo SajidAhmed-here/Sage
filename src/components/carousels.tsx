@@ -6,11 +6,11 @@ import { Container } from "./ui";
 import { Headline, Kicker } from "./sections";
 import { audiences, myths } from "@/lib/site";
 
-import imgCollege from "@/assets/photos/hero-students-walking.jpg";
-import imgCareer from "@/assets/photos/career-changer.jpg";
-import imgLondon from "@/assets/photos/london-trafalgar.jpg";
-import imgFamily from "@/assets/photos/parent-daughter.jpg";
-import imgReturning from "@/assets/photos/older-reader.jpg";
+import imgCollege from "@/assets/photos/people/college-leavers.jpg";
+import imgCareer from "@/assets/photos/people/career-changers.jpg";
+import imgLondon from "@/assets/photos/people/new-to-uk.jpg";
+import imgFamily from "@/assets/photos/people/parents-carers.jpg";
+import imgReturning from "@/assets/photos/people/returning.jpg";
 
 function Arrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () => void; label: string }) {
   return (
@@ -35,10 +35,10 @@ function Arrow({ dir, onClick, label }: { dir: "prev" | "next"; onClick: () => v
 const people: { who: string; detail: string; quote: string; weSay: string; src: StaticImageData; alt: string; focus: string }[] = [
   ...audiences.map((a) => {
     const photo: Record<string, [StaticImageData, string, string]> = {
-      "College leavers": [imgCollege, "Young people walking together on a city street", "50% 40%"],
-      "Career changers": [imgCareer, "A man studying at a laptop in the evening", "50% 30%"],
-      "New to the UK": [imgLondon, "A man with a backpack on the steps at Trafalgar Square, London", "80% 50%"],
-      "Parents & carers": [imgFamily, "A mother and daughter talking at the kitchen table", "55% 40%"],
+      "College leavers": [imgCollege, "Friends laughing together over laptops in a cafe", "50% 40%"],
+      "Career changers": [imgCareer, "A man carrying a box of his things into a new office", "50% 35%"],
+      "New to the UK": [imgLondon, "People walking along a London road beside a red double-decker bus", "50% 50%"],
+      "Parents & carers": [imgFamily, "A mother and daughter hugging and smiling", "45% 35%"],
     };
     const [src, alt, focus] = photo[a.who];
     return { who: a.who, detail: a.detail, quote: a.quote, weSay: a.weSay, src, alt, focus };
@@ -49,8 +49,8 @@ const people: { who: string; detail: string; quote: string; weSay: string; src: 
     quote: "Is it too late for me?",
     weSay: "There's no upper age limit.",
     src: imgReturning,
-    alt: "An older woman reading through papers",
-    focus: "70% 40%",
+    alt: "An older woman on the phone at her laptop, surrounded by flowers",
+    focus: "40% 40%",
   },
 ];
 
@@ -91,7 +91,7 @@ export function PeopleCarousel() {
               fill
               placeholder="blur"
               sizes="340px"
-              className="object-cover transition-transform duration-700 group-hover:scale-105"
+              className="photo-pop object-cover transition-transform duration-700 group-hover:scale-105"
               style={{ objectPosition: p.focus }}
             />
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-forest/85 via-forest/20 to-transparent" />

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Container } from "./ui";
 import { Headline, Kicker } from "./sections";
 import { courses, levels, splitTitle, type Course, type Subject } from "@/lib/courses";
-import { subjectPhotos } from "@/lib/courseImages";
+import { featuredPhotos } from "@/lib/courseImages";
 
 /* Home page: the two subjects most people ask about, with a few example
    courses each, then one big button into the full course finder. */
@@ -61,7 +61,7 @@ export function PopularCourses() {
               .map((t) => courses.find((c) => c.title === t))
               .filter((c): c is Course => Boolean(c));
             const total = courses.filter((c) => c.subject === f.subject).length;
-            const photo = subjectPhotos[f.subject][0];
+            const photo = featuredPhotos[f.subject]!;
             return (
               <article
                 key={f.subject}

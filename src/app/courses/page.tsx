@@ -4,7 +4,7 @@ import { CitiesGrid, Facts, Headline, Kicker, Routes } from "@/components/sectio
 import { Container } from "@/components/ui";
 import { CourseFinder } from "@/components/CourseFinder";
 import { IconBriefcase, IconClock, IconUsers } from "@/components/icons";
-import img from "@/assets/photos/library.jpg";
+import img from "@/assets/photos/pages/courses-banner.jpg";
 
 export const metadata: Metadata = {
   title: "Courses and routes | Sage Education Consultancy",
@@ -27,8 +27,8 @@ export default function Page() {
       line2="not promises."
       intro="We don't run courses. We help you choose one with the providers we work with, and explain entry requirements, costs and deadlines before you apply."
       image={img}
-      imageAlt="Young people sitting together on city steps"
-      focus="60% 30%"
+      imageAlt="Students working in a busy library reading room"
+      focus="50% 40%"
     >
       <CourseFinder />
       <Routes />

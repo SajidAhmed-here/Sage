@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/PageShell";
 import { FAQ } from "@/components/FAQ";
-import img from "@/assets/photos/phone-call-smile.jpg";
+import img from "@/assets/photos/pages/faq-banner.jpg";
 
 export const metadata: Metadata = {
   title: "FAQ | Sage Education Consultancy",
@@ -18,8 +18,8 @@ export default function Page() {
       line2="answered."
       intro="The things people ask us most, including the awkward ones about money and guarantees."
       image={img}
-      imageAlt="A smiling woman holding notebooks outside a brick building"
-      focus="65% 30%"
+      imageAlt="A woman thinking, pen in hand, in front of a wall of sticky notes"
+      focus="60% 35%"
     >
       <FAQ heading={false} />
     </PageShell>

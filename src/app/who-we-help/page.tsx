@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/PageShell";
 import { Headline, Kicker } from "@/components/sections";
-import { MythSlider, PeopleCarousel } from "@/components/carousels";
+import { MythSlider } from "@/components/carousels";
 import { Container } from "@/components/ui";
 import { IconCheck } from "@/components/icons";
 import { audiences, site } from "@/lib/site";
-import img from "@/assets/photos/hero-students-walking.jpg";
+import img from "@/assets/photos/pages/who-banner.jpg";
 
 export const metadata: Metadata = {
   title: "Who we help | Sage Education Consultancy",
@@ -45,12 +45,11 @@ export default function Page() {
       line2="help."
       intro="Four very different starting points. One first step: a free, 15-minute chat about what's next."
       image={img}
-      imageAlt="An adviser talking with a small group at a community education event"
-      focus="55% 40%"
+      imageAlt="A group of friends taking a selfie on a rooftop"
+      focus="50% 40%"
     >
-      <PeopleCarousel />
-
-      <section aria-labelledby="help-heading" className="pb-20 sm:pb-28">
+      {/* The photo carousel lives on the home page only, so no photo repeats here. */}
+      <section aria-labelledby="help-heading" className="py-20 sm:py-28">
         <Container>
           <div className="text-center">
             <Kicker>What we help with</Kicker>

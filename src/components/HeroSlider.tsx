@@ -6,11 +6,11 @@ import Link from "next/link";
 import { bookHref } from "@/lib/nav";
 import { cities, cityCountWord, site } from "@/lib/site";
 
-import imgWalking from "@/assets/photos/hero-students-walking.jpg";
-import imgMature from "@/assets/photos/hero-mature-learner.jpg";
-import imgNotes from "@/assets/photos/hero-taking-notes.jpg";
-import imgParent from "@/assets/photos/hero-parent-laptop.jpg";
-import imgCity from "@/assets/photos/hero-manchester.jpg";
+import imgWalking from "@/assets/photos/hero/next-step.jpg";
+import imgMature from "@/assets/photos/hero/any-age.jpg";
+import imgNotes from "@/assets/photos/hero/another-way-in.jpg";
+import imgParent from "@/assets/photos/hero/around-your-life.jpg";
+import imgCity from "@/assets/photos/hero/ten-cities.jpg";
 
 /* The active slide's progress bar is a CSS animation and doubles as the
    timer: when it ends, the next slide shows. Autoplay keeps running on
@@ -50,8 +50,8 @@ const slides: Slide[] = [
       </>
     ),
     image: imgWalking,
-    alt: "A group of young people walking and laughing together on a city street",
-    focus: "50% 45%",
+    alt: "Friends raising their arms at sunset on a rooftop",
+    focus: "50% 40%",
   },
   {
     a: "Any",
@@ -65,8 +65,8 @@ const slides: Slide[] = [
       </>
     ),
     image: imgMature,
-    alt: "A woman in glasses studying at a laptop and taking notes",
-    focus: "45% 30%",
+    alt: "A smiling graduate in her gown with her arms open wide",
+    focus: "50% 30%",
   },
   {
     a: "Another",
@@ -79,8 +79,8 @@ const slides: Slide[] = [
       </>
     ),
     image: imgNotes,
-    alt: "A student writing notes beside a laptop",
-    focus: "45% 30%",
+    alt: "A student in headphones concentrating at his laptop",
+    focus: "50% 35%",
   },
   {
     a: "Around",
@@ -93,8 +93,8 @@ const slides: Slide[] = [
       </>
     ),
     image: imgParent,
-    alt: "A parent typing at a desk while their child draws beside them",
-    focus: "50% 72%",
+    alt: "A father working on his laptop while his son relaxes on the sofa",
+    focus: "50% 40%",
   },
   {
     a: cityCountWord,
@@ -115,8 +115,8 @@ const slides: Slide[] = [
       </>
     ),
     image: imgCity,
-    alt: "Aerial view of the Manchester skyline",
-    focus: "50% 50%",
+    alt: "The London skyline lit up at dusk",
+    focus: "50% 55%",
   },
 ];
 
@@ -178,14 +178,16 @@ export function HeroSlider() {
                     style={{ objectPosition: s.focus }}
                   />
                 </div>
-                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-forest/35" />
-                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-forest/70 via-transparent to-forest/30" />
+                {/* No flat wash: the photo shows at full strength. A dark fade sits
+                    only behind the headline (left) and the controls (bottom). */}
+                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/65 via-black/20 to-transparent" />
+                <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
 
                 {/* Two zones: the big headline sits on the photo (left); the
                     small text sits on a solid card (right) so it stays readable
                     on any photo. The card is in the same place on every slide. */}
                 <div className="mx-auto grid h-full w-full max-w-[1200px] content-center gap-6 px-6 pb-24 sm:px-12 lg:grid-cols-12 lg:items-center lg:gap-10 lg:pb-16">
-                  <Heading className="text-[clamp(3rem,8vw,7.25rem)] font-semibold leading-[0.95] tracking-[-0.045em] lg:col-span-7">
+                  <Heading className="text-[clamp(3rem,8vw,7.25rem)] font-semibold leading-[0.95] tracking-[-0.045em] [text-shadow:0_2px_30px_rgba(0,0,0,0.45)] lg:col-span-7">
                     <span className="hero-word-a block text-brass">{s.a}</span>
                     <span className="hero-word-b block text-white">{s.b}</span>
                   </Heading>

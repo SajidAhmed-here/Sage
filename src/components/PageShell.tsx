@@ -44,11 +44,11 @@ export function PageShell({
               priority
               placeholder="blur"
               sizes="100vw"
-              className="-z-10 object-cover"
+              className="photo-pop -z-10 object-cover"
               style={{ objectPosition: focus }}
             />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-forest/45" />
-            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-forest/70 to-transparent" />
+            {/* Dark fade only behind the title; the rest of the photo stays vivid. */}
+            <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-black/75 via-black/35 to-transparent" />
             <div className="mx-auto max-w-[1200px] px-6 py-16 sm:px-12 sm:py-24">
               <nav aria-label="Breadcrumb">
                 <ol className="flex items-center gap-2 text-sm text-white/75">

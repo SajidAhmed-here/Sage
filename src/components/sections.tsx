@@ -16,7 +16,7 @@ import {
 import { cities, cityCountWord, routes, site, steps, tuitionClaim, whatWeAreNot } from "@/lib/site";
 import { bookHref } from "@/lib/nav";
 
-import imgCall from "@/assets/photos/phone-call-smile.jpg";
+import imgCall from "@/assets/photos/pages/phone-call.jpg";
 
 /* ------------------------------------------------------------------ */
 /* Shared bits                                                         */
@@ -160,7 +160,7 @@ export function Split() {
           <div className="group relative aspect-[5/4] overflow-hidden rounded-3xl">
             <Image
               src={imgCall}
-              alt="A woman smiling while talking on the phone at home"
+              alt="A woman smiling on the phone, laptop open beside her"
               fill
               placeholder="blur"
               sizes="(min-width: 1024px) 560px, 100vw"

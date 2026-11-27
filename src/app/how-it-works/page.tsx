@@ -4,7 +4,7 @@ import { Facts, Headline, Kicker, Steps } from "@/components/sections";
 import { MythSlider } from "@/components/carousels";
 import { Container } from "@/components/ui";
 import { IconCheck } from "@/components/icons";
-import img from "@/assets/photos/phone-call-laptop.jpg";
+import img from "@/assets/photos/pages/how-banner.jpg";
 
 export const metadata: Metadata = {
   title: "How it works | Sage Education Consultancy",
@@ -51,8 +51,8 @@ export default function Page() {
       line2="works."
       intro="A proper chat, a shortlist, then introductions. No hard sell, no long forms, and nothing for you to pay."
       image={img}
-      imageAlt="A man talking through his options with an adviser"
-      focus="75% 35%"
+      imageAlt="A woman waving to someone on a video call"
+      focus="70% 40%"
     >
       <div className="h-6" />
       <Steps showLink={false} />
