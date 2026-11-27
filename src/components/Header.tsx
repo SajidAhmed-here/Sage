@@ -1,130 +1,97 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Logo } from "./Logo";
+import { navItems, bookHref, bookLabel } from "@/lib/nav";
 
-const navLinks = [
-  { href: "#how-it-works", label: "How it works" },
-  { href: "#support", label: "What we do" },
-  { href: "#campus-life", label: "Campus life" },
-  { href: "#stories", label: "Stories" },
-  { href: "#reviews", label: "Reviews" },
-  { href: "#faq", label: "FAQ" },
-];
-
+/** Minimal header: logo, centred links, outlined pill. Frosts on scroll. */
 export function Header() {
+  const pathname = usePathname();
+  const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const isCurrent = (href: string) => pathname === href;
+
   return (
-    <header className="sticky top-0 z-50 w-full bg-[#F6F4EF] border-b border-[rgba(47,74,60,0.12)]">
-      {/* Full-bleed bar – no max-width constraint on the background itself */}
-      <div className="w-full">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex h-[72px] items-center justify-between gap-4">
-            {/* Logo – never clipped */}
-            <a
-              href="#top"
-              className="shrink-0 flex items-center focus-visible:outline-offset-4"
-            >
-              <Logo variant="mono" size="sm" />
-            </a>
+    <header
+      className={`sticky top-0 z-50 transition-[background-color,box-shadow] duration-300 ${
+        scrolled || open ? "bg-white/80 shadow-[0_8px_30px_-22px_rgba(18,48,42,0.4)] backdrop-blur-xl" : "bg-transparent"
+      }`}
+    >
+      <div className="mx-auto grid h-20 max-w-[1240px] grid-cols-[1fr_auto] items-center gap-6 px-5 sm:px-8 lg:grid-cols-[1fr_auto_1fr]">
+        <Link href="/" className="flex items-center justify-self-start" aria-label="Sage Education Consultancy, home">
+          <Logo variant="mono" size="sm" />
+        </Link>
 
-            {/* Desktop nav – full right side */}
-            <nav
-              className="hidden md:flex items-center gap-8"
-              aria-label="Main"
+        <nav className="hidden items-center gap-1 rounded-full border border-line bg-white/70 p-1 lg:flex" aria-label="Main">
+          {navItems.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-current={isCurrent(item.href) ? "page" : undefined}
+              className={`rounded-full px-4 py-2 text-sm font-medium transition-colors ${
+                isCurrent(item.href) ? "bg-deep text-white" : "text-char/75 hover:bg-mist hover:text-forest"
+              }`}
             >
-              {navLinks.map((link) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  className="text-sm font-medium text-[#4a544f] hover:text-[#2F4A3C] transition-colors"
-                >
-                  {link.label}
-                </a>
-              ))}
-              <a
-                href="#book"
-                className="inline-flex items-center justify-center rounded-full bg-[#2F4A3C] px-5 py-2.5 text-sm font-medium text-[#F6F4EF] hover:bg-[#263E32] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C6913E] focus-visible:outline-offset-2"
-              >
-                Book a free call
-              </a>
-            </nav>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
-            {/* Mobile menu button */}
-            <button
-              type="button"
-              className="md:hidden inline-flex items-center justify-center rounded-md p-2 text-[#2F4A3C] hover:bg-[#E4EAE2] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C6913E]"
-              aria-expanded={open}
-              aria-controls="mobile-menu"
-              onClick={() => setOpen(!open)}
-            >
-              <span className="sr-only">
-                {open ? "Close menu" : "Open menu"}
-              </span>
-              {open ? (
-                <svg
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M6 18L18 6M6 6l12 12"
-                  />
-                </svg>
-              ) : (
-                <svg
-                  className="h-6 w-6"
-                  fill="none"
-                  viewBox="0 0 24 24"
-                  stroke="currentColor"
-                  aria-hidden="true"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={1.5}
-                    d="M4 6h16M4 12h16M4 18h16"
-                  />
-                </svg>
-              )}
-            </button>
-          </div>
+        <div className="flex items-center justify-self-end gap-2">
+          <Link href={bookHref} className="btn btn-pill-outline hidden min-h-11 px-5 text-sm sm:inline-flex">
+            {bookLabel}
+          </Link>
+          <button
+            type="button"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/70 text-forest hover:bg-mist lg:hidden"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            onClick={() => setOpen(!open)}
+          >
+            <span className="sr-only">{open ? "Close menu" : "Open menu"}</span>
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path strokeLinecap="round" strokeWidth={1.8} d={open ? "M6 18L18 6M6 6l12 12" : "M4 8h16M4 16h16"} />
+            </svg>
+          </button>
         </div>
       </div>
 
-      {/* Mobile panel – also full width */}
       {open && (
-        <div
-          id="mobile-menu"
-          className="md:hidden w-full border-t border-[rgba(47,74,60,0.12)] bg-[#F6F4EF]"
-        >
-          <nav
-            className="mx-auto max-w-6xl flex flex-col px-4 py-4 gap-1"
-            aria-label="Mobile"
-          >
-            {navLinks.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                className="rounded-md px-3 py-3 text-base font-medium text-[#1F2422] hover:bg-[#E4EAE2]"
+        <div id="mobile-menu" className="border-t border-line bg-white lg:hidden">
+          <nav className="mx-auto flex max-w-[1240px] flex-col px-5 py-4 sm:px-8" aria-label="Mobile">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
                 onClick={() => setOpen(false)}
+                aria-current={isCurrent(item.href) ? "page" : undefined}
+                className={`rounded-xl px-4 py-3.5 text-lg font-light ${
+                  isCurrent(item.href) ? "bg-mist text-forest" : "text-char hover:bg-mist"
+                }`}
               >
-                {link.label}
-              </a>
+                {item.label}
+              </Link>
             ))}
-            <a
-              href="#book"
-              className="mt-2 inline-flex items-center justify-center rounded-full bg-[#2F4A3C] px-5 py-3 text-base font-medium text-[#F6F4EF]"
-              onClick={() => setOpen(false)}
-            >
-              Book a free call
-            </a>
+            <Link href={bookHref} onClick={() => setOpen(false)} className="btn btn-brass mt-4 w-full">
+              {bookLabel}
+            </Link>
           </nav>
         </div>
       )}

@@ -1,65 +1,71 @@
+import Link from "next/link";
 import { Logo } from "./Logo";
+import { navItems, bookHref } from "@/lib/nav";
+import { cities, site } from "@/lib/site";
+import { IconMail, IconPhone } from "./icons";
 
 export function Footer() {
+  const year = new Date().getFullYear();
+
   return (
-    <footer className="bg-char text-[#C6D8CC] py-14" role="contentinfo">
-      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-10">
-          <div>
-            <Logo variant="dark" size="md" />
-            <p className="mt-4 text-sm max-w-xs leading-relaxed">
-              Friendly guidance for college leavers figuring out what comes next.
-            </p>
+    <footer className="mt-auto bg-deep text-white">
+      <div className="mx-auto max-w-[1200px] px-5 pt-16 pb-8 sm:px-8">
+        <div className="grid gap-12 pb-12 md:grid-cols-2 lg:grid-cols-12">
+          <div className="lg:col-span-4">
+            <Logo variant="light" size="md" />
+            <p className="mt-6 max-w-[34ch] text-white/75">{site.oneLiner}</p>
+            <Link href={bookHref} className="btn btn-brass mt-6">
+              Book a free call
+            </Link>
           </div>
-          <div className="grid grid-cols-2 gap-8 sm:gap-12 text-sm">
-            <div>
-              <p className="font-medium text-cream mb-3">Explore</p>
-              <ul className="space-y-2">
-                <li>
-                  <a href="#how-it-works" className="hover:text-cream transition-colors">
-                    How it works
-                  </a>
+
+          <div className="lg:col-span-2">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/60">Explore</h2>
+            <ul className="mt-4 space-y-2.5">
+              {navItems.map((item) => (
+                <li key={item.href}>
+                  <Link href={item.href} className="link-slide text-white/85 hover:text-white">
+                    {item.label}
+                  </Link>
                 </li>
-                <li>
-                  <a href="#support" className="hover:text-cream transition-colors">
-                    What we do
-                  </a>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/60">Cities</h2>
+            <ul className="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5">
+              {cities.map((c) => (
+                <li key={c} className="text-white/85">
+                  {c}
                 </li>
-                <li>
-                  <a href="#stories" className="hover:text-cream transition-colors">
-                    Stories
-                  </a>
-                </li>
-                <li>
-                  <a href="#faq" className="hover:text-cream transition-colors">
-                    FAQ
-                  </a>
-                </li>
-              </ul>
-            </div>
-            <div>
-              <p className="font-medium text-cream mb-3">Get in touch</p>
-              <ul className="space-y-2">
-                <li>
-                  <a
-                    href="mailto:sageconsultuk@gmail.com"
-                    className="hover:text-cream transition-colors"
-                  >
-                    sageconsultuk@gmail.com
-                  </a>
-                </li>
-                <li>
-                  <a href="#book" className="hover:text-cream transition-colors">
-                    Book a free call
-                  </a>
-                </li>
-              </ul>
-            </div>
+              ))}
+            </ul>
+          </div>
+
+          <div className="lg:col-span-3">
+            <h2 className="text-sm font-semibold uppercase tracking-[0.12em] text-white/60">Contact</h2>
+            <ul className="mt-4 space-y-3">
+              <li>
+                <a href={site.phoneHref} className="group flex items-center gap-3 text-white/90 hover:text-white">
+                  <IconPhone className="icon-pop h-5 w-5 text-brass" />
+                  <span className="link-slide">{site.phone}</span>
+                </a>
+              </li>
+              <li>
+                <a href={`mailto:${site.email}`} className="group flex items-center gap-3 break-all text-white/90 hover:text-white">
+                  <IconMail className="icon-pop h-5 w-5 shrink-0 text-brass" />
+                  <span className="link-slide">{site.email}</span>
+                </a>
+              </li>
+              <li className="pl-8 text-white/70">{site.social}</li>
+            </ul>
           </div>
         </div>
-        <div className="mt-12 pt-8 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 text-xs text-[#8FA898]">
-          <p>© {new Date().getFullYear()} Sage Education Consultancy. All rights reserved.</p>
-          <p>Made for UK college leavers · Privacy-first</p>
+
+        <div className="flex flex-col gap-4 border-t border-white/15 pt-8 text-sm text-white/60 md:flex-row md:items-start md:justify-between">
+          <p className="max-w-[72ch]">{site.disclaimer}</p>
+          <p className="shrink-0">© {year} Sage Education Consultancy</p>
         </div>
       </div>
     </footer>

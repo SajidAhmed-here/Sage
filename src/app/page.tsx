@@ -1,11 +1,9 @@
 import { Header } from "@/components/Header";
-import { Hero } from "@/components/Hero";
-import { HowItWorks } from "@/components/HowItWorks";
-import { Support } from "@/components/Support";
-import { CampusLife } from "@/components/CampusLife";
-import { Stories } from "@/components/Stories";
-import { Reviews } from "@/components/Reviews";
+import { HeroSlider } from "@/components/HeroSlider";
+import { Discover, Facts, Routes, Split, Steps } from "@/components/sections";
+import { MythSlider, PeopleCarousel } from "@/components/carousels";
 import { FAQ } from "@/components/FAQ";
+import { PopularCourses } from "@/components/PopularCourses";
 import { BookCTA } from "@/components/BookCTA";
 import { Footer } from "@/components/Footer";
 
@@ -16,14 +14,17 @@ export default function Home() {
         Skip to main content
       </a>
       <Header />
-      <main id="main">
-        <Hero />
-        <HowItWorks />
-        <Support />
-        <CampusLife />
-        <Stories />
-        <Reviews />
-        <FAQ />
+      <main id="main" className="flex-1">
+        <HeroSlider />
+        <Discover />
+        <Split />
+        <Steps />
+        <Routes />
+        <PopularCourses />
+        <PeopleCarousel />
+        <MythSlider />
+        <Facts />
+        <FAQ limit={5} />
         <BookCTA />
       </main>
       <Footer />
